@@ -63,7 +63,7 @@ The [`templates`](templates) folder has workflows you can import. In n8n, open a
 | Transcribe an uploaded audio file | A form where people upload a recording and see its transcript.                     | `https://raw.githubusercontent.com/fishaudio/fish-audio-n8n/main/templates/transcribe-audio-form.json`  |
 | Re-voice a recording              | A form that transcribes a recording and returns the same words in another voice.   | `https://raw.githubusercontent.com/fishaudio/fish-audio-n8n/main/templates/revoice-recording-form.json` |
 
-The templates need version 0.5.0 or later.
+The templates need version 0.5.0 or later; they do not work with the old `n8n-nodes-fishaudio` package.
 
 ## Move from n8n-nodes-fishaudio
 
