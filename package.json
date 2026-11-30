@@ -1,6 +1,6 @@
 {
-  "name": "n8n-nodes-fishaudio",
-  "version": "0.4.0",
+  "name": "@fishaudio/n8n-nodes-fishaudio",
+  "version": "0.5.3",
   "description": "The official n8n node for the Fish Audio API.",
   "license": "MIT",
   "homepage": "https://fish.audio",
@@ -18,21 +18,28 @@
     "n8n"
   ],
   "author": {
-    "name": "James Ding",
-    "email": "james@fish.audio"
+    "name": "Fish Audio",
+    "email": "felixlu@39-ai.com"
   },
   "repository": {
     "type": "git",
-    "url": "https://github.com/fishaudio/fish-audio-n8n.git"
+    "url": "git+https://github.com/fishaudio/fish-audio-n8n.git"
+  },
+  "bugs": {
+    "url": "https://github.com/fishaudio/fish-audio-n8n/issues"
   },
   "scripts": {
     "build": "n8n-node build",
     "build:watch": "tsc --watch",
     "dev": "n8n-node dev",
     "lint": "n8n-node lint",
+    "test": "npm run build && node --test \"test/**/*.test.cjs\"",
     "lint:fix": "n8n-node lint --fix",
     "release": "n8n-node release",
     "prepublishOnly": "n8n-node prerelease"
+  },
+  "publishConfig": {
+    "access": "public"
   },
   "files": [
     "dist"
@@ -48,7 +55,7 @@
     ]
   },
   "devDependencies": {
-    "@n8n/node-cli": "*",
+    "@n8n/node-cli": "^0.58.5",
     "@release-it/conventional-changelog": "^10.0.2",
     "@types/node": "^24.10.1",
     "eslint": "9.39.2",

@@ -1,4 +1,5 @@
 import {
+	NodeApiError,
 	NodeConnectionTypes,
 	NodeOperationError,
 	type IDataObject,
@@ -12,7 +13,7 @@ import { speechDescription } from './resources/speech';
 import { accountDescription } from './resources/account';
 import { voiceModelDescription } from './resources/voiceModel';
 import { listSearch } from './methods';
-import { API_BASE_URL, MIME_TYPES, fishAudioApiRequest } from './GenericFunctions';
+import { API_BASE_URL, MIME_TYPES, addTraceDetails, fishAudioApiRequest } from './GenericFunctions';
 
 export class Fishaudio implements INodeType {
 	description: INodeTypeDescription = {
@@ -20,8 +21,8 @@ export class Fishaudio implements INodeType {
 		name: 'fishaudio',
 		icon: { light: 'file:fishaudio.svg', dark: 'file:fishaudio.dark.svg' },
 		group: ['transform'],
-		version: [1, 1.1],
-		defaultVersion: 1.1,
+		version: [1, 1.1, 1.2],
+		defaultVersion: 1.2,
 		subtitle: '={{$parameter["operation"] + ": " + $parameter["resource"]}}',
 		description: 'Use Fish Audio for text-to-speech and voice generation',
 		defaults: {
@@ -123,6 +124,7 @@ export class Fishaudio implements INodeType {
 
 				returnData.push(...results);
 			} catch (error) {
+				addTraceDetails(error);
 				if (this.continueOnFail()) {
 					returnData.push({
 						json: { error: (error as Error).message },
@@ -130,7 +132,12 @@ export class Fishaudio implements INodeType {
 					});
 					continue;
 				}
-				throw error;
+				// Keep errors that already carry n8n context; wrap anything else so it shows the item.
+				const nodeError =
+					error instanceof NodeApiError || error instanceof NodeOperationError
+						? error
+						: new NodeOperationError(this.getNode(), error as Error, { itemIndex: i });
+				throw nodeError;
 			}
 		}
 
@@ -162,6 +169,11 @@ async function executeSpeechGenerate(
 		normalize?: boolean;
 		temperature?: number;
 		topP?: number;
+		volume?: number;
+		mp3Bitrate?: number;
+		opusBitrate?: number;
+		chunkLength?: number;
+		language?: string;
 	};
 
 	const body: IDataObject = {
@@ -173,11 +185,35 @@ async function executeSpeechGenerate(
 		body.reference_id = voiceId;
 	}
 
+	// Sent as given; the API checks the tag. Empty means not set, so nothing is sent.
+	if (additionalOptions.language) {
+		body.language = additionalOptions.language;
+	}
 	if (additionalOptions.latency) {
 		body.latency = additionalOptions.latency;
 	}
-	if (additionalOptions.speed !== undefined) {
-		body.prosody = { speed: additionalOptions.speed };
+	if (additionalOptions.speed !== undefined || additionalOptions.volume !== undefined) {
+		const prosody: IDataObject = {};
+		if (additionalOptions.speed !== undefined) {
+			prosody.speed = additionalOptions.speed;
+		}
+		if (additionalOptions.volume !== undefined) {
+			prosody.volume = additionalOptions.volume;
+		}
+		body.prosody = prosody;
+	}
+	if (additionalOptions.mp3Bitrate !== undefined) {
+		body.mp3_bitrate = additionalOptions.mp3Bitrate;
+	}
+	if (additionalOptions.opusBitrate !== undefined) {
+		// The API takes the Opus bitrate in bits per second; -1000 means automatic.
+		body.opus_bitrate =
+			additionalOptions.opusBitrate > 0
+				? additionalOptions.opusBitrate * 1000
+				: additionalOptions.opusBitrate;
+	}
+	if (additionalOptions.chunkLength !== undefined) {
+		body.chunk_length = additionalOptions.chunkLength;
 	}
 	if (additionalOptions.sampleRate !== undefined) {
 		body.sample_rate = additionalOptions.sampleRate;
@@ -226,6 +262,9 @@ async function executeSpeechTranscribe(
 		language?: string;
 		includeTimestamps?: boolean;
 	};
+	// Nodes saved before version 1.2 had no Model field and ran on the API default, transcribe-1.
+	const defaultSttModel = this.getNode().typeVersion >= 1.2 ? 'transcribe-1-pro' : 'transcribe-1';
+	const sttModel = this.getNodeParameter('sttModel', itemIndex, defaultSttModel) as string;
 
 	const binaryData = this.helpers.assertBinaryData(itemIndex, binaryPropertyName);
 	const audioBuffer = await this.helpers.getBinaryDataBuffer(itemIndex, binaryPropertyName);
@@ -241,15 +280,15 @@ async function executeSpeechTranscribe(
 	if (options.language) {
 		formData.append('language', options.language);
 	}
-	if (options.includeTimestamps === false) {
-		formData.append('ignore_timestamps', 'true');
-	}
+	// The API leaves timestamps out unless asked, so send the option either way.
+	formData.append('ignore_timestamps', String(options.includeTimestamps === false));
 
 	const response = await this.helpers.httpRequestWithAuthentication.call(this, 'fishaudioApi', {
 		method: 'POST',
 		baseURL: API_BASE_URL,
 		url: '/v1/asr',
 		body: formData,
+		headers: { model: sttModel },
 	});
 
 	return [
@@ -361,10 +400,13 @@ async function executeVoiceModelCreate(
 		visibility?: string;
 		tags?: string;
 		coverImageField?: string;
+		enhanceAudioQuality?: boolean;
 	};
 
 	const formData = new FormData();
 	formData.append('title', title);
+	formData.append('type', 'tts');
+	formData.append('train_mode', 'fast');
 
 	// Add voice audio file(s)
 	const binaryData = this.helpers.assertBinaryData(itemIndex, voiceAudioField);
@@ -379,7 +421,14 @@ async function executeVoiceModelCreate(
 		formData.append('description', options.description);
 	}
 	if (options.visibility) {
-		formData.append('visibility', options.visibility);
+		// Earlier versions offered 'unlisted', which the API rejects; it expects 'unlist'.
+		formData.append(
+			'visibility',
+			options.visibility === 'unlisted' ? 'unlist' : options.visibility,
+		);
+	}
+	if (options.enhanceAudioQuality !== undefined) {
+		formData.append('enhance_audio_quality', String(options.enhanceAudioQuality));
 	}
 	if (options.tags) {
 		const tags = options.tags.split(',').map((t) => t.trim());
