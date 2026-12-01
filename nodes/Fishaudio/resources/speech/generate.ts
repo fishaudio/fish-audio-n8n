@@ -21,7 +21,7 @@ const modelProperty: INodeProperties = {
 			name: 'Drama 3',
 			value: 'drama-3',
 			description:
-				'Model for voice direction and content creation. Billed at a higher rate than S2.1 Pro.',
+				'Model you direct in plain language, with sounds, pauses and tags for specific words. Billed at a higher rate than the S2 models.',
 		},
 		{
 			name: 'S1 (Retiring December 31, 2026)',
@@ -49,7 +49,8 @@ const modelProperty: INodeProperties = {
 		{
 			name: 'S3 Pro',
 			value: 's3-pro',
-			description: 'S3 Pro model. Default for new nodes.',
+			description:
+				'Recommended model and the default for new nodes. Direct the delivery with natural-language cues in brackets, such as [whispering], and write multi-speaker dialogue.',
 		},
 		{
 			name: 'Speech 1.5 (Legacy)',
