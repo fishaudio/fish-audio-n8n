@@ -47,17 +47,17 @@ export const transcribeDescription: INodeProperties[] = [
 	{
 		...sttModelProperty,
 		default: 'transcribe-1',
-		displayOptions: { show: { '@version': [{ _cnd: { lt: 1.2 } }], ...displayOptions.show } },
+		displayOptions: { show: { ...displayOptions.show, '@version': [{ _cnd: { lt: 1.2 } }] } },
 	},
 	{
 		...sttModelProperty,
 		default: 'transcribe-1-pro',
-		displayOptions: { show: { '@version': [1.2, 1.3], ...displayOptions.show } },
+		displayOptions: { show: { ...displayOptions.show, '@version': [1.2, 1.3] } },
 	},
 	{
 		...sttModelProperty,
 		default: 'transcribe-2-pro',
-		displayOptions: { show: { '@version': [{ _cnd: { gte: 1.4 } }], ...displayOptions.show } },
+		displayOptions: { show: { ...displayOptions.show, '@version': [{ _cnd: { gte: 1.4 } }] } },
 	},
 	{
 		displayName: 'Options',

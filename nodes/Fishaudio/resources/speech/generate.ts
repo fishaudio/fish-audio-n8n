@@ -124,17 +124,17 @@ export const generateDescription: INodeProperties[] = [
 	{
 		...modelProperty,
 		default: 's2-pro',
-		displayOptions: { show: { '@version': [{ _cnd: { lt: 1.1 } }], ...displayOptions.show } },
+		displayOptions: { show: { ...displayOptions.show, '@version': [{ _cnd: { lt: 1.1 } }] } },
 	},
 	{
 		...modelProperty,
 		default: 's2.1-pro',
-		displayOptions: { show: { '@version': [1.1, 1.2], ...displayOptions.show } },
+		displayOptions: { show: { ...displayOptions.show, '@version': [1.1, 1.2] } },
 	},
 	{
 		...modelProperty,
 		default: 's3-pro',
-		displayOptions: { show: { '@version': [{ _cnd: { gte: 1.3 } }], ...displayOptions.show } },
+		displayOptions: { show: { ...displayOptions.show, '@version': [{ _cnd: { gte: 1.3 } }] } },
 	},
 	{
 		displayName: 'Output Format',

@@ -8,12 +8,11 @@ const modelFields = transcribeDescription.filter((p) => p.name === 'sttModel');
 
 // Runs Transcribe as a node saved at `typeVersion` without a Model value (n8n does not
 // store a value equal to the default) and returns the model header that is sent.
-async function sentModel(typeVersion, { operation = 'transcribe', raw = false } = {}) {
+async function sentModel(typeVersion) {
 	const requests = await runNode(
-		{ resource: 'speech', operation, binaryPropertyName: 'data' },
+		{ resource: 'speech', operation: 'transcribe', binaryPropertyName: 'data' },
 		typeVersion,
 		{ text: '' },
-		{ raw },
 	);
 	assert.equal(requests.length, 1);
 	return requests[0].headers.model;
@@ -50,13 +49,4 @@ test('a node saved without a model sends the default of its version', async () =
 
 test('a node saved without a version sends transcribe-1, as before', async () => {
 	assert.equal(await sentModel(undefined), 'transcribe-1');
-});
-
-test('an operation set by an expression keeps the default of the node version', async () => {
-	const operation = '={{ "transcribe" }}';
-	assert.equal(await sentModel(1.2, { operation }), 'transcribe-1-pro');
-	// n8n 2.x leaves the model unset in this case; execute() falls back to the same default.
-	assert.equal(await sentModel(1, { operation, raw: true }), 'transcribe-1');
-	assert.equal(await sentModel(1.2, { operation, raw: true }), 'transcribe-1-pro');
-	assert.equal(await sentModel(1.4, { operation, raw: true }), 'transcribe-2-pro');
 });

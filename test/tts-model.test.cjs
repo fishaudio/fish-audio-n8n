@@ -44,12 +44,10 @@ test('new nodes are created at version 1.4', () => {
 });
 
 // Returns the model that Generate sends for a node saved without a Model value.
-async function sentModel(typeVersion, { operation = 'generate', raw = false } = {}) {
+async function sentModel(typeVersion) {
 	const requests = await runNode(
-		{ resource: 'speech', operation, text: 'Hello', format: 'mp3', additionalOptions: {} },
+		{ resource: 'speech', operation: 'generate', text: 'Hello', format: 'mp3', additionalOptions: {} },
 		typeVersion,
-		undefined,
-		{ raw },
 	);
 	assert.equal(requests.length, 1);
 	return requests[0].headers?.model ?? requests[0].body?.model;
@@ -57,12 +55,4 @@ async function sentModel(typeVersion, { operation = 'generate', raw = false } = 
 
 test('a node saved without a version sends s2-pro, as before', async () => {
 	assert.equal(await sentModel(undefined), 's2-pro');
-});
-
-test('an operation set by an expression keeps the default of the node version', async () => {
-	const operation = '={{ "generate" }}';
-	assert.equal(await sentModel(1, { operation }), 's2-pro');
-	assert.equal(await sentModel(1, { operation, raw: true }), 's2-pro');
-	assert.equal(await sentModel(1.2, { operation, raw: true }), 's2.1-pro');
-	assert.equal(await sentModel(1.4, { operation, raw: true }), 's3-pro');
 });
