@@ -4,18 +4,19 @@
 
 The two packages can't be installed at the same time: both provide the Fish Audio credential. So you uninstall the old package, install the new one, and replace each Fish Audio node in the editor. After the uninstall, the old nodes stay in your workflows but no longer run: n8n marks them as not installed (on n8n 2.50.6, the Fish Audio icon with a red install badge). Your Fish Audio credential stays.
 
-These steps were walked on self-hosted n8n 2.50.6. On n8n Cloud, wait until `@fishaudio/n8n-nodes-fishaudio` appears in the nodes panel.
+These steps were walked on self-hosted n8n 2.50.6. On n8n Cloud, wait until `@fishaudio/n8n-nodes-fishaudio` appears in the nodes panel. For how n8n installs and removes community nodes, see [n8n's docs](https://docs.n8n.io/integrations/community-nodes/installation/).
 
 ## Before the swap
 
 1. **Note the old version.** Open **Settings → Community nodes**. The version is shown next to `n8n-nodes-fishaudio`. You need it to set the model later.
-2. **List the affected workflows.** On the same page, open the package's **⋯** menu and choose **Uninstall package**. The dialog lists every workflow that uses the package, archived ones included. Note them, then click **Cancel**. The list misses one case: a Fish Audio node inside an **Execute Sub-workflow** node whose source is **Define Below**. If you use Define Below, open those nodes and look for `n8n-nodes-fishaudio` in their workflow JSON.
-3. **Back up each workflow.** Open it and choose **⋯ → Export JSON** (if n8n asks whether the export is for an AI tool, click **Skip**). Keep the files. They hold each old node's fields and settings, which you copy to the new node.
-4. **Wait for running executions to finish.** An execution that is running or waiting (for example at a Wait node or a form) fails once the old node is gone.
+2. **Settle unpublished changes.** For each published workflow whose draft differs from the published version, publish or discard those changes now. Publishing a workflow publishes its whole draft, so other edits would otherwise go live with the migration ([n8n: save and publish](https://docs.n8n.io/build/understand-workflows/save-and-publish-workflows/)).
+3. **List the affected workflows.** The package's **⋯ → Uninstall package** dialog (on the same page) lists workflows, archived ones included, but it is not complete: it checks only drafts and only the Fish Audio node, not the Fish Audio tool. Use it as a start, then check each workflow for both the Fish Audio node and the Fish Audio tool (in an exported file, `"type"` starts with `n8n-nodes-fishaudio.`). Also look inside **Execute Sub-workflow** nodes whose source is **Define Below**: their workflow JSON can hold a Fish Audio node. Click **Cancel** in the dialog.
+4. **Back up each workflow.** Open it and choose **⋯ → Export JSON** (if n8n asks whether the export is for an AI tool, click **Skip**). Keep the files. They hold each old node's fields and settings, which you copy to the new node.
+5. **Let executions finish.** An execution that is queued, running or waiting (for example at a Wait node or a form) fails once the old node is gone. In queue mode, a queued execution runs with the nodes saved when it was queued, even after you replace them.
 
 ## Swap the packages
 
-In **Settings → Community nodes**, uninstall `n8n-nodes-fishaudio`, then click **Install** and enter `@fishaudio/n8n-nodes-fishaudio`. From now until you finish a workflow, its Fish Audio nodes don't run, and a published workflow fails when it reaches one.
+In **Settings → Community nodes**, uninstall `n8n-nodes-fishaudio`. Then install `@fishaudio/n8n-nodes-fishaudio`: on self-hosted n8n with unverified packages allowed, click **Install** on the same page and enter the name; where only verified packages are allowed, as on n8n Cloud, the owner or an admin installs it from the nodes panel on the canvas ([n8n: install verified community nodes](https://docs.n8n.io/integrations/community-nodes/installation-and-management/install-verified-community-nodes/)). From now until you finish a workflow, its Fish Audio nodes don't run, and a published workflow fails when it reaches one.
 
 Don't use any **Install** button that the old nodes or the nodes panel offer for the old package: that brings the old package back. In the nodes panel, pick the **Fish Audio** entry marked **Installed**.
 
@@ -25,20 +26,22 @@ Replace every old Fish Audio node in a workflow before you save it: n8n won't sa
 
 For each old node, find it in the exported file (its `"type"` starts with `n8n-nodes-fishaudio.`). Then:
 
-1. **Replace it.** Delete the old node. Add **Fish Audio** from the nodes panel with the same action, and connect it where the old one was. A Fish Audio tool goes on the same AI Agent's **Tool** connector.
+1. **Replace it.** Delete the old node. n8n then connects the nodes before and after it directly: put the new node into that connection, or delete it, so no path skips the new node. Add **Fish Audio** from the nodes panel with the same action. A Fish Audio tool goes on the same AI Agent's **Tool** connector. Compare the wiring with the exported file. Deleting also drops the node's pinned data; pin it again if a test relies on it.
 2. **Give it the old name.** Rename the node to its old `"name"`. Expressions in other nodes find a node by its name.
 3. **Copy the fields** from `"parameters"`: text, voice, format, options, and for a tool its description. n8n picks your Fish Audio credential; if you have several, choose the one in `"credentials"`.
 4. **Set the model explicitly.** A new node starts with the newest default model. Use `"model"` (Generate) or `"sttModel"` (Transcribe) from the file. If the file has none, the old node used its default:
 
    | Old package | `"typeVersion"` | Generate used | Transcribe used |
    | --- | --- | --- | --- |
-   | 0.3.1 and earlier | 1 | S1 | no model sent (the API chose) |
-   | 0.4.0 | 1 | S2 Pro | no model sent (the API chose) |
+   | 0.3.1 and earlier | 1 | S1 | Transcribe 1, Include Timestamps off |
+   | 0.4.0 | 1 | S2 Pro | Transcribe 1, Include Timestamps off |
    | 0.5.0 | 1 | S2 Pro | Transcribe 1 |
    | 0.5.0 | 1.1 | S2.1 Pro | Transcribe 1 |
    | 0.5.0 | 1.2 | S2.1 Pro | Transcribe 1 Pro |
 
-5. **Copy the node settings** on the **Settings** tab: **Execute Once** (`"executeOnce"`), **Retry On Fail** with **Max. Tries** and **Wait Between Tries** (`"retryOnFail"`, `"maxTries"`, `"waitBetweenTries"`), **On Error** (`"onError"`), **Always Output Data** (`"alwaysOutputData"`) and **Notes** (`"notes"`).
+   Transcribe in 0.4.0 and earlier sent no model and, with Include Timestamps on, no `ignore_timestamps`, so the API used its defaults: Transcribe 1 and no timestamps. The new node always sends both, so set **Options → Include Timestamps** off to get the same output.
+
+5. **Copy the node settings** on the **Settings** tab: **Execute Once** (`"executeOnce"`), **Retry On Fail** with **Max. Tries** and **Wait Between Tries** (`"retryOnFail"`, `"maxTries"`, `"waitBetweenTries"`), **On Error** (`"onError"`; an older file may instead have `"continueOnFail": true`, which is **On Error → Continue**), **Always Output Data** (`"alwaysOutputData"`) and **Notes** (`"notes"`).
 6. **Disable it again if it was disabled.** If the old node has `"disabled": true`, deactivate the new node before you test or publish. A new node is always active, so a disabled Delete Voice Model node would run.
 
 Then test and publish:
