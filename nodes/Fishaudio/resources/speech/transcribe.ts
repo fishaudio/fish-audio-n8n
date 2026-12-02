@@ -17,7 +17,7 @@ const sttModelProperty: INodeProperties = {
 		{
 			name: 'Transcribe 1 Pro',
 			value: 'transcribe-1-pro',
-			description: 'Default of node versions 1.2 and later',
+			description: 'Default of node versions 1.2 and 1.3',
 		},
 		{
 			name: 'Transcribe 1 (Retiring December 31, 2026)',
@@ -27,10 +27,10 @@ const sttModelProperty: INodeProperties = {
 		{
 			name: 'Transcribe 2 Pro (Recommended)',
 			value: 'transcribe-2-pro',
-			description: 'Recommended speech-to-text model',
+			description: 'Recommended speech-to-text model and the default for new nodes',
 		},
 	],
-	default: 'transcribe-1-pro',
+	default: 'transcribe-2-pro',
 	description: 'Speech-to-text model to use',
 };
 
@@ -52,7 +52,12 @@ export const transcribeDescription: INodeProperties[] = [
 	{
 		...sttModelProperty,
 		default: 'transcribe-1-pro',
-		displayOptions: { show: { ...displayOptions.show, '@version': [{ _cnd: { gte: 1.2 } }] } },
+		displayOptions: { show: { ...displayOptions.show, '@version': [1.2, 1.3] } },
+	},
+	{
+		...sttModelProperty,
+		default: 'transcribe-2-pro',
+		displayOptions: { show: { ...displayOptions.show, '@version': [{ _cnd: { gte: 1.4 } }] } },
 	},
 	{
 		displayName: 'Options',

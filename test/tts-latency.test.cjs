@@ -46,7 +46,7 @@ test('Latency Mode offers low, keeps balanced and normal, and still defaults to 
 });
 
 test('low is sent as "low" on every node version', async () => {
-	for (const version of [1, 1.1, 1.2, 1.3]) {
+	for (const version of [1, 1.1, 1.2, 1.3, 1.4]) {
 		assert.equal((await generateBody({ latency: 'low' }, version)).latency, 'low');
 	}
 });

@@ -36,8 +36,8 @@ test('saved nodes keep their default; new nodes default to s3-pro', () => {
 	});
 });
 
-test('new nodes are created at version 1.3', () => {
+test('new nodes are created at version 1.4', () => {
 	const { description } = new Fishaudio();
-	assert.deepEqual(description.version, [1, 1.1, 1.2, 1.3]);
-	assert.equal(description.defaultVersion, 1.3);
+	assert.deepEqual(description.version, [1, 1.1, 1.2, 1.3, 1.4]);
+	assert.equal(description.defaultVersion, 1.4);
 });

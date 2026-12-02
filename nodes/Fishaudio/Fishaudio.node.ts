@@ -27,8 +27,8 @@ export class Fishaudio implements INodeType {
 		name: 'fishaudio',
 		icon: { light: 'file:fishaudio.svg', dark: 'file:fishaudio.dark.svg' },
 		group: ['transform'],
-		version: [1, 1.1, 1.2, 1.3],
-		defaultVersion: 1.3,
+		version: [1, 1.1, 1.2, 1.3, 1.4],
+		defaultVersion: 1.4,
 		subtitle: '={{$parameter["operation"] + ": " + $parameter["resource"]}}',
 		description: 'Use Fish Audio for text-to-speech and voice generation',
 		defaults: {
@@ -274,7 +274,15 @@ async function executeSpeechTranscribe(
 		includeTimestamps?: boolean;
 	};
 	// Nodes saved before version 1.2 had no Model field and ran on the API default, transcribe-1.
-	const defaultSttModel = this.getNode().typeVersion >= 1.2 ? 'transcribe-1-pro' : 'transcribe-1';
+	// Nodes keep the default of the version they were saved with: transcribe-1-pro on 1.2 and
+	// 1.3, transcribe-2-pro from 1.4.
+	const sttVersion = this.getNode().typeVersion;
+	const defaultSttModel =
+		sttVersion >= 1.4
+			? 'transcribe-2-pro'
+			: sttVersion >= 1.2
+				? 'transcribe-1-pro'
+				: 'transcribe-1';
 	const sttModel = this.getNodeParameter('sttModel', itemIndex, defaultSttModel) as string;
 
 	const binaryData = this.helpers.assertBinaryData(itemIndex, binaryPropertyName);
