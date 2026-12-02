@@ -15,13 +15,13 @@ const modelProperty: INodeProperties = {
 	name: 'model',
 	type: 'options',
 	// n8n's verification scanner requires alphabetical order and ignores eslint-disable comments.
-	// The default (S2.1 Pro) is preselected, so its position in the list doesn't matter.
+	// The default is preselected, so its position in the list doesn't matter.
 	options: [
 		{
 			name: 'Drama 3',
 			value: 'drama-3',
 			description:
-				'Model for voice direction and content creation. Billed at a higher rate than S2.1 Pro.',
+				'Model you direct in plain language, with sounds, pauses and tags for specific words. Billed at a higher rate than the S2 models.',
 		},
 		{
 			name: 'S1 (Retiring December 31, 2026)',
@@ -35,15 +35,22 @@ const modelProperty: INodeProperties = {
 			description: 'Previous-generation S2 model',
 		},
 		{
-			name: 'S2.1 Pro (Recommended)',
+			name: 'S2.1 Pro',
 			value: 's2.1-pro',
-			description: 'Recommended production model, with improved quality and latency over S2 Pro',
+			description:
+				'Production model with improved quality and latency over S2 Pro. Default of node versions 1.1 and 1.2.',
 		},
 		{
 			name: 'S2.1 Pro Free',
 			value: 's2.1-pro-free',
 			description:
 				'Same model as S2.1 Pro at no cost under fair-use limits, without latency guarantees. For testing and development.',
+		},
+		{
+			name: 'S3 Pro',
+			value: 's3-pro',
+			description:
+				'Recommended model and the default for new nodes. Direct the delivery with natural-language cues in brackets, such as [whispering], and write multi-speaker dialogue.',
 		},
 		{
 			name: 'Speech 1.5 (Legacy)',
@@ -56,7 +63,7 @@ const modelProperty: INodeProperties = {
 			description: 'Deprecated since February 28, 2026. Kept so that saved workflows stay valid.',
 		},
 	],
-	default: 's2.1-pro',
+	default: 's3-pro',
 	description: 'TTS model to use for speech generation',
 };
 
@@ -116,7 +123,12 @@ export const generateDescription: INodeProperties[] = [
 	{
 		...modelProperty,
 		default: 's2.1-pro',
-		displayOptions: { show: { ...displayOptions.show, '@version': [{ _cnd: { gte: 1.1 } }] } },
+		displayOptions: { show: { ...displayOptions.show, '@version': [1.1, 1.2] } },
+	},
+	{
+		...modelProperty,
+		default: 's3-pro',
+		displayOptions: { show: { ...displayOptions.show, '@version': [{ _cnd: { gte: 1.3 } }] } },
 	},
 	{
 		displayName: 'Output Format',

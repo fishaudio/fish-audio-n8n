@@ -21,8 +21,8 @@ export class Fishaudio implements INodeType {
 		name: 'fishaudio',
 		icon: { light: 'file:fishaudio.svg', dark: 'file:fishaudio.dark.svg' },
 		group: ['transform'],
-		version: [1, 1.1, 1.2],
-		defaultVersion: 1.2,
+		version: [1, 1.1, 1.2, 1.3],
+		defaultVersion: 1.3,
 		subtitle: '={{$parameter["operation"] + ": " + $parameter["resource"]}}',
 		description: 'Use Fish Audio for text-to-speech and voice generation',
 		defaults: {
@@ -154,7 +154,11 @@ async function executeSpeechGenerate(
 		value: '',
 	}) as string | { value: string };
 	const voiceId = typeof voiceIdParam === 'string' ? voiceIdParam : voiceIdParam.value;
-	const defaultModel = this.getNode().typeVersion >= 1.1 ? 's2.1-pro' : 's2-pro';
+	// Nodes keep the default model of the version they were saved with:
+	// s2-pro before 1.1, s2.1-pro on 1.1 and 1.2, s3-pro from 1.3.
+	const typeVersion = this.getNode().typeVersion;
+	const defaultModel =
+		typeVersion >= 1.3 ? 's3-pro' : typeVersion >= 1.1 ? 's2.1-pro' : 's2-pro';
 	const model = this.getNodeParameter('model', itemIndex, defaultModel) as string;
 	const format = this.getNodeParameter('format', itemIndex, 'mp3') as string;
 	const binaryPropertyName = this.getNodeParameter(

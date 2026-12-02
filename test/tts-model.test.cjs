@@ -1,0 +1,34 @@
+// Checks the Model options of Speech > Generate. Run with `npm test` (builds first).
+const assert = require('node:assert/strict');
+const { test } = require('node:test');
+const { generateDescription } = require('../dist/nodes/Fishaudio/resources/speech/generate.js');
+const { Fishaudio } = require('../dist/nodes/Fishaudio/Fishaudio.node.js');
+
+const modelFields = generateDescription.filter((p) => p.name === 'model');
+
+test('every node version offers S3 Pro', () => {
+	assert.equal(modelFields.length, 3);
+	for (const field of modelFields) {
+		assert.ok(
+			field.options.some((o) => o.value === 's3-pro'),
+			`s3-pro missing for @version ${JSON.stringify(field.displayOptions.show['@version'])}`,
+		);
+	}
+});
+
+test('saved nodes keep their default; new nodes default to s3-pro', () => {
+	const byVersion = Object.fromEntries(
+		modelFields.map((f) => [JSON.stringify(f.displayOptions.show['@version']), f.default]),
+	);
+	assert.deepEqual(byVersion, {
+		'[1]': 's2-pro',
+		'[1.1,1.2]': 's2.1-pro',
+		'[{"_cnd":{"gte":1.3}}]': 's3-pro',
+	});
+});
+
+test('new nodes are created at version 1.3', () => {
+	const { description } = new Fishaudio();
+	assert.deepEqual(description.version, [1, 1.1, 1.2, 1.3]);
+	assert.equal(description.defaultVersion, 1.3);
+});
