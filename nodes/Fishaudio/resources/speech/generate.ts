@@ -94,7 +94,7 @@ export const generateDescription: INodeProperties[] = [
 		default: '',
 		displayOptions,
 		description:
-			'The text to convert to speech. S2 and Drama models take directions in square brackets, like [whisper], [laugh] or [excited]. S1 takes tags in parentheses, like (happy) or (whispering).',
+			'The text to convert to speech. S3, S2 and Drama models take directions in square brackets, like [whisper], [laugh] or [excited]. S1 takes tags in parentheses, like (happy) or (whispering).',
 	},
 	{
 		displayName: 'Voice',
@@ -185,7 +185,7 @@ export const generateDescription: INodeProperties[] = [
 				},
 				default: 300,
 				description:
-					'Characters per generation chunk (100 to 300). Lower values start faster, higher values sound more consistent.',
+					'Characters per generation chunk (100 to 300). Lower values start faster, higher values sound more consistent. S3 Pro manages chunking itself, so this value does not change its audio.',
 			},
 			{
 				displayName: 'Language',
