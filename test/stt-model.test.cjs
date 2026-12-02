@@ -2,30 +2,18 @@
 const assert = require('node:assert/strict');
 const { test } = require('node:test');
 const { transcribeDescription } = require('../dist/nodes/Fishaudio/resources/speech/transcribe.js');
-const { Fishaudio } = require('../dist/nodes/Fishaudio/Fishaudio.node.js');
+const { runNode } = require('./run-node.cjs');
 
 const modelFields = transcribeDescription.filter((p) => p.name === 'sttModel');
 
 // Runs Transcribe as a node saved at `typeVersion` without a Model value (n8n does not
 // store a value equal to the default) and returns the model header that is sent.
 async function sentModel(typeVersion) {
-	const params = { resource: 'speech', operation: 'transcribe', binaryPropertyName: 'data' };
-	const requests = [];
-	const context = {
-		getInputData: () => [{ json: {}, binary: { data: {} } }],
-		getNodeParameter: (name, _i, fallback) => (name in params ? params[name] : fallback),
-		getNode: () => ({ name: 'Fish Audio', typeVersion }),
-		continueOnFail: () => false,
-		helpers: {
-			assertBinaryData: () => ({ mimeType: 'audio/mpeg', fileName: 'a.mp3' }),
-			getBinaryDataBuffer: async () => Buffer.from('audio'),
-			httpRequestWithAuthentication: async (_credential, options) => {
-				requests.push(options);
-				return { text: '' };
-			},
-		},
-	};
-	await new Fishaudio().execute.call(context);
+	const requests = await runNode(
+		{ resource: 'speech', operation: 'transcribe', binaryPropertyName: 'data' },
+		typeVersion,
+		{ text: '' },
+	);
 	assert.equal(requests.length, 1);
 	return requests[0].headers.model;
 }
