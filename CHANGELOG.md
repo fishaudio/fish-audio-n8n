@@ -1,5 +1,13 @@
 # Changelog
 
+# [0.6.0](https://github.com/fishaudio/fish-audio-n8n/compare/v0.5.3...v0.6.0) (2026-12-02)
+
+
+### Features
+
+* add S3 Pro Free and Transcribe 2 Pro model options ([#52](https://github.com/fishaudio/fish-audio-n8n/issues/52)) ([f5bc551](https://github.com/fishaudio/fish-audio-n8n/commit/f5bc5518e28f7974d6ffee6566e1c10a58fbd044))
+* add s3-pro and default new nodes to it (node version 1.3) ([#50](https://github.com/fishaudio/fish-audio-n8n/issues/50)) ([ce30bbf](https://github.com/fishaudio/fish-audio-n8n/commit/ce30bbfcdbf285b953c261f603122b000a4eef7e))
+
 ## [0.5.3](https://github.com/fishaudio/fish-audio-n8n/compare/v0.5.2...v0.5.3) (2026-11-27)
 
 ## [0.5.2](https://github.com/fishaudio/fish-audio-n8n/compare/v0.5.1...v0.5.2) (2026-11-27)
