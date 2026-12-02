@@ -73,15 +73,6 @@ const modelProperty: INodeProperties = {
 	description: 'TTS model to use for speech generation',
 };
 
-const sampleRateOption: INodeProperties = {
-	displayName: 'Sample Rate',
-	name: 'sampleRate',
-	type: 'options',
-	options: [],
-	default: 44100,
-	description: 'Audio sample rate. The choices depend on the output format.',
-};
-
 export const generateDescription: INodeProperties[] = [
 	{
 		displayName: 'Text',
@@ -246,33 +237,22 @@ export const generateDescription: INodeProperties[] = [
 				default: -1000,
 				description: 'Bitrate of Opus output. Used only when the output format is Opus.',
 			},
-			// One Sample Rate per output format, offering only the rates the API accepts for it.
 			{
-				...sampleRateOption,
+				displayName: 'Sample Rate',
+				name: 'sampleRate',
+				type: 'options',
 				options: [
-					{ name: '32 kHz', value: 32000 },
-					{ name: '44.1 kHz', value: 44100 },
-				],
-				default: 44100,
-				displayOptions: { show: { '/format': ['mp3'] } },
-			},
-			{
-				...sampleRateOption,
-				options: [
+					{ name: 'Format Default', value: 0 },
 					{ name: '8 kHz', value: 8000 },
 					{ name: '16 kHz', value: 16000 },
 					{ name: '24 kHz', value: 24000 },
 					{ name: '32 kHz', value: 32000 },
 					{ name: '44.1 kHz', value: 44100 },
+					{ name: '48 kHz', value: 48000 },
 				],
-				default: 44100,
-				displayOptions: { show: { '/format': ['wav', 'pcm'] } },
-			},
-			{
-				...sampleRateOption,
-				options: [{ name: '48 kHz', value: 48000 }],
-				default: 48000,
-				displayOptions: { show: { '/format': ['opus'] } },
+				default: 0,
+				description:
+					'Audio sample rate. MP3 takes 32 or 44.1 kHz, WAV and PCM 8 to 44.1 kHz, and Opus 48 kHz only. Format Default lets the API choose.',
 			},
 			{
 				displayName: 'Speed',
