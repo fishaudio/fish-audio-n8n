@@ -55,13 +55,13 @@ The node can also be used as a tool by n8n's AI Agent.
 
 ## Workflow templates
 
-The [`templates`](https://github.com/fishaudio/fish-audio-n8n/tree/main/templates) folder in the GitHub repository has workflows you can import. In n8n, open a new workflow, select **⋯ → Import → From URL** (**Import from URL** in n8n 1.x) and paste the URL, or download the file and import it from a file. Then follow the setup note in the template: create the credential that protects its webhook or form (Header Auth or Basic Auth), select your Fish Audio credential in each Fish Audio node, and publish the workflow (**Active** toggle in n8n 1.x).
+The [`templates`](https://github.com/fishaudio/fish-audio-n8n/tree/main/templates) folder in the GitHub repository has workflows you can import. Download a template's file (open it on GitHub and select **Download raw file**). In n8n, open a new workflow and select **⋯ → Import → From file** (**Import from File** in n8n 1.x), then choose the file. Then follow the setup note in the template: create the credential that protects its webhook or form (Header Auth or Basic Auth), select your Fish Audio credential in each Fish Audio node, and publish the workflow (**Active** toggle in n8n 1.x).
 
-| Template                          | What it does                                                                       | Import URL                                                                                              |
-| --------------------------------- | ---------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------- |
-| Text to speech API                | A webhook that takes `{"text": "...", "voice_id": "..."}` and returns an MP3 file. | `https://raw.githubusercontent.com/fishaudio/fish-audio-n8n/main/templates/text-to-speech-api.json`     |
-| Transcribe an uploaded audio file | A form where people upload a recording and see its transcript.                     | `https://raw.githubusercontent.com/fishaudio/fish-audio-n8n/main/templates/transcribe-audio-form.json`  |
-| Re-voice a recording              | A form that transcribes a recording and returns the same words in another voice.   | `https://raw.githubusercontent.com/fishaudio/fish-audio-n8n/main/templates/revoice-recording-form.json` |
+| Template                          | What it does                                                                       | File                                                                                                                         |
+| --------------------------------- | ---------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------- |
+| Text to speech API                | A webhook that takes `{"text": "...", "voice_id": "..."}` and returns an MP3 file. | [`text-to-speech-api.json`](https://github.com/fishaudio/fish-audio-n8n/blob/main/templates/text-to-speech-api.json)         |
+| Transcribe an uploaded audio file | A form where people upload a recording and see its transcript.                     | [`transcribe-audio-form.json`](https://github.com/fishaudio/fish-audio-n8n/blob/main/templates/transcribe-audio-form.json)   |
+| Re-voice a recording              | A form that transcribes a recording and returns the same words in another voice.   | [`revoice-recording-form.json`](https://github.com/fishaudio/fish-audio-n8n/blob/main/templates/revoice-recording-form.json) |
 
 The templates need version 0.5.0 or later; they do not work with the old `n8n-nodes-fishaudio` package.
 
@@ -74,21 +74,53 @@ The templates need version 0.5.0 or later; they do not work with the old `n8n-no
 - **Self-hosted n8n:** you can switch now.
 - **n8n Cloud:** switch once `@fishaudio/n8n-nodes-fishaudio` appears in the nodes panel. Cloud installs only nodes that n8n has verified.
 
-The two packages can't be installed at the same time. Both provide the Fish Audio credential, and n8n 2.50 and later refuse to install the second one with "Package … cannot be loaded. It declares credential types that already exist". So you export your workflows, replace the old package with the new one, and import the workflows again.
+The two packages can't be installed at the same time. Both provide the Fish Audio credential, and n8n 2.50 and later refuse to install the second one with "Package … cannot be loaded. It declares credential types that already exist". So you replace the old package with the new one, then change the node type that each workflow stores, from `n8n-nodes-fishaudio.…` to `@fishaudio/n8n-nodes-fishaudio.…`.
 
-What stays: your Fish Audio credential (you don't need to enter the API key again) and your workflows, with the same IDs. n8n stores the package name in each workflow, so its Fish Audio nodes don't run from the moment you uninstall the old package until you import the changed workflow in step 5. A published workflow fails during that time with "Unrecognized node type: n8n-nodes-fishaudio.fishaudio". Plan the switch for a quiet moment and prepare the files first.
+n8n's API changes the node type in place. Your workflows keep everything else: their IDs, node IDs, webhook and form URLs, credentials, the items a Remove Duplicates node has already seen, and whether they are published. Your Fish Audio credential stays, so you don't need to enter the API key again. Don't export the workflows and import them again in the editor: an import gives every node a new ID, so a form's URL changes and Remove Duplicates forgets what it has seen.
 
-1. Open each workflow that uses Fish Audio and select **⋯ → Export JSON** (**⋯ → Download** in earlier versions). If a published workflow shows unpublished changes, decide about those first: the file holds the draft, and step 6 publishes it. Keep the files as your backup.
-2. In each file, replace every `"n8n-nodes-fishaudio.fishaudio"` with `"@fishaudio/n8n-nodes-fishaudio.fishaudio"` and save it. Change nothing else. The nodes keep their names, parameters, version (and so the model they use), settings, notes and credential.
-3. Wait until no execution of these workflows is queued, running or waiting (for example at a Wait node or a form). Such an execution runs with the old node and fails once it is uninstalled.
-4. Open **Settings → Community nodes**, uninstall `n8n-nodes-fishaudio`, then install `@fishaudio/n8n-nodes-fishaudio`.
-5. For each workflow: open it, select all nodes (Ctrl+A, or Cmd+A on macOS), delete them, then select **⋯ → Import → From file** (**Import from File** in earlier versions) and choose the changed file. The Fish Audio nodes now show the Fish Audio icon instead of a question mark.
-6. If the workflow is published, **publish** it again (in n8n 1.x, save it while it is active). If it is not published, just save it; publishing would turn it on.
-7. Run the workflow once to check it. If it starts with a Webhook or a form, check its production URL: the import gives these nodes new internal IDs, and a URL normally stays the same because its path is saved in the node.
+- **Self-hosted n8n:** you can switch now.
+- **n8n Cloud:** switch once `@fishaudio/n8n-nodes-fishaudio` appears in the nodes panel. Cloud installs only nodes that n8n has verified. The n8n API is available on the Starter, Pro and Enterprise plans, not on the free trial. On the free trial, keep the old package until your plan has the API.
+
+You need a terminal with `curl` and `jq`. From the moment you uninstall the old package until step 4 has run, the Fish Audio nodes don't run: a published workflow fails with "Unrecognized node type: n8n-nodes-fishaudio.fishaudio". Step 4 takes seconds, so prepare steps 1 and 2 first.
+
+1. In n8n, open **Settings → n8n API** and create an API key. If n8n asks for scopes (n8n 2.14 and later), select `workflow:list`, `workflow:read`, `workflow:update` and `workflow:activate`. Without `workflow:activate`, n8n saves the change as a draft and doesn't publish it. Then, in the terminal, set your n8n address and the key:
+
+   ```bash
+   export N8N_URL=https://n8n.example.com
+   export N8N_API_KEY=your-api-key
+   ```
+
+   If a published workflow shows unpublished changes, publish or discard them now: step 4 publishes the workflow as it is in the editor.
+
+2. List the workflows that use the old package, and save a copy of each as a backup:
+
+   ```bash
+   curl -s --fail-with-body -H "X-N8N-API-KEY: $N8N_API_KEY" "$N8N_URL/api/v1/workflows?limit=250" \
+     | jq -r '.data[] | select(any(.nodes[]; .type | startswith("n8n-nodes-fishaudio."))) | .id' > fishaudio-workflows.txt
+   while read -r id; do
+     curl -s --fail-with-body -H "X-N8N-API-KEY: $N8N_API_KEY" "$N8N_URL/api/v1/workflows/$id" > "backup-$id.json"
+   done < fishaudio-workflows.txt
+   ```
+
+   `fishaudio-workflows.txt` now lists their IDs. The command reads up to 250 workflows; if you have more, see [pagination](https://docs.n8n.io/api/pagination/) in n8n's API documentation.
+
+3. Wait until no execution of these workflows is queued, running or waiting (for example at a Wait node or a form): such an execution fails once the old node is uninstalled. Then open **Settings → Community nodes**, uninstall `n8n-nodes-fishaudio` and install `@fishaudio/n8n-nodes-fishaudio`.
+4. Change the node types:
+
+   ```bash
+   while read -r id; do
+     curl -s --fail-with-body -H "X-N8N-API-KEY: $N8N_API_KEY" "$N8N_URL/api/v1/workflows/$id" \
+       | jq '{name, nodes: (.nodes | map(.type |= sub("^n8n-nodes-fishaudio\\."; "@fishaudio/n8n-nodes-fishaudio."))), connections, settings}' \
+       | curl -s --fail-with-body -X PUT -H "X-N8N-API-KEY: $N8N_API_KEY" -H "Content-Type: application/json" --data @- "$N8N_URL/api/v1/workflows/$id" \
+       | jq -r '"\(.id) \(.name): published \(.active)"'
+   done < fishaudio-workflows.txt
+   ```
+
+   It prints each workflow and whether it is published. Only the start of each Fish Audio node's type changes, for the Fish Audio node and for the Fish Audio tool of an AI Agent. Names, parameters, versions (and so the model each node uses), settings, notes and credentials stay as they are. A published workflow is published again; an unpublished one stays unpublished. If a line shows an error instead, that workflow is unchanged; the message says why.
+
+5. Run each workflow once to check it. Then delete the API key if you don't need it any more.
 
 After the switch, executions from before it can't be retried with their original workflow, and restoring a workflow version from before it brings back the old node type.
-
-Don't use the `n8n export:workflow` and `n8n import:workflow` commands to move workflows: by default `import:workflow` unpublishes the workflows it imports, and it overwrites their saved state, such as a polling trigger's position.
 
 ## Resources
 
