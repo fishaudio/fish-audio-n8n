@@ -10,11 +10,11 @@ const { Fishaudio } = require('../dist/nodes/Fishaudio/Fishaudio.node.js');
 
 const node = { name: 'Fish Audio', type: 'n8n-nodes-fishaudio.fishaudio', typeVersion: 1.2 };
 
-function apiError(status, headers) {
+function apiError(status, headers, data = { status, message: 'refused' }) {
 	const httpError = Object.assign(new Error(`Request failed with status code ${status}`), {
 		name: 'AxiosError',
 		isAxiosError: true,
-		response: { status, headers, data: { status, message: 'refused' } },
+		response: { status, headers, data },
 	});
 	const error = new NodeApiError(node, httpError);
 	error.cause = httpError;
@@ -91,4 +91,42 @@ test('with Continue On Fail, the output item is unchanged', async () => {
 	const error = apiError(401, { 'x-fish-trace-id': 'abc123' });
 	const [[item]] = await runFailing(error, true);
 	assert.deepEqual(item.json, { error: error.message });
+});
+
+// Speech > Generate asks for binary audio, so an error body arrives as raw bytes.
+const sampleRateRefusal = Buffer.from(
+	JSON.stringify({
+		message: 'Invalid sample rate 8000 for format audio/mpeg. Supported sample rates: 32000, 44100',
+		status: 400,
+	}),
+);
+
+test('a refused audio request shows the API message, then the trace ID', async () => {
+	const thrown = await runFailing(
+		apiError(400, { 'x-fish-trace-id': 'abc123' }, sampleRateRefusal),
+	);
+	assert.equal(thrown.message, 'Bad request - please check your parameters');
+	assert.equal(
+		thrown.description,
+		'Invalid sample rate 8000 for format audio/mpeg. Supported sample rates: 32000, 44100 (Trace ID: abc123)',
+	);
+});
+
+test('on an n8n that drops the cause, the API message is read from the error context', async () => {
+	const httpError = Object.assign(new Error('Request failed with status code 400'), {
+		name: 'AxiosError',
+		isAxiosError: true,
+		response: { status: 400, headers: {}, data: sampleRateRefusal },
+	});
+	const error = new NodeApiError(node, httpError);
+	error.cause = undefined;
+	const thrown = await runFailing(error);
+	assert.match(thrown.description, /^Invalid sample rate 8000 for format audio\/mpeg\./);
+});
+
+test('a binary error body that is not JSON leaves the error unchanged', async () => {
+	const error = apiError(502, {}, Buffer.from('<html>Bad gateway</html>'));
+	const before = error.description;
+	const thrown = await runFailing(error);
+	assert.equal(thrown.description, before);
 });
