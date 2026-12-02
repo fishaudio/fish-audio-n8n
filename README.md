@@ -55,7 +55,7 @@ The node can also be used as a tool by n8n's AI Agent.
 
 ## Workflow templates
 
-The [`templates`](templates) folder has workflows you can import. In n8n, open a new workflow, select **⋯ → Import → From URL** (**Import from URL** in n8n 1.x) and paste the URL, or download the file and import it from a file. Then follow the setup note in the template: create the credential that protects its webhook or form (Header Auth or Basic Auth), select your Fish Audio credential in each Fish Audio node, and publish the workflow (**Active** toggle in n8n 1.x).
+The [`templates`](https://github.com/fishaudio/fish-audio-n8n/tree/main/templates) folder in the GitHub repository has workflows you can import. In n8n, open a new workflow, select **⋯ → Import → From URL** (**Import from URL** in n8n 1.x) and paste the URL, or download the file and import it from a file. Then follow the setup note in the template: create the credential that protects its webhook or form (Header Auth or Basic Auth), select your Fish Audio credential in each Fish Audio node, and publish the workflow (**Active** toggle in n8n 1.x).
 
 | Template                          | What it does                                                                       | Import URL                                                                                              |
 | --------------------------------- | ---------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------- |
@@ -74,23 +74,21 @@ The templates need version 0.5.0 or later; they do not work with the old `n8n-no
 - **Self-hosted n8n:** you can switch now.
 - **n8n Cloud:** switch once `@fishaudio/n8n-nodes-fishaudio` appears in the nodes panel. Cloud installs only nodes that n8n has verified.
 
-n8n stores the package name in each workflow, so a workflow uses the new package only after its Fish Audio nodes are replaced. Your Fish Audio credential works with both packages, so you don't need to enter the API key again.
+The two packages can't be installed at the same time. Both provide the Fish Audio credential, and n8n 2.50 and later refuse to install the second one with "Package … cannot be loaded. It declares credential types that already exist". So you export your workflows, replace the old package with the new one, and import the workflows again.
 
-### Replace the node in the editor
+What stays: your Fish Audio credential (you don't need to enter the API key again) and your workflows, with the same IDs. n8n stores the package name in each workflow, so its Fish Audio nodes don't run from the moment you uninstall the old package until you import the changed workflow in step 5. A published workflow fails during that time with "Unrecognized node type: n8n-nodes-fishaudio.fishaudio". Plan the switch for a quiet moment and prepare the files first.
 
-This works on any n8n, including n8n Cloud.
+1. Open each workflow that uses Fish Audio and select **⋯ → Export JSON** (**⋯ → Download** in earlier versions). If a published workflow shows unpublished changes, decide about those first: the file holds the draft, and step 6 publishes it. Keep the files as your backup.
+2. In each file, replace every `"n8n-nodes-fishaudio.fishaudio"` with `"@fishaudio/n8n-nodes-fishaudio.fishaudio"` and save it. Change nothing else. The nodes keep their names, parameters, version (and so the model they use), settings, notes and credential.
+3. Wait until no execution of these workflows is queued, running or waiting (for example at a Wait node or a form). Such an execution runs with the old node and fails once it is uninstalled.
+4. Open **Settings → Community nodes**, uninstall `n8n-nodes-fishaudio`, then install `@fishaudio/n8n-nodes-fishaudio`.
+5. For each workflow: open it, select all nodes (Ctrl+A, or Cmd+A on macOS), delete them, then select **⋯ → Import → From file** (**Import from File** in earlier versions) and choose the changed file. The Fish Audio nodes now show the Fish Audio icon instead of a question mark.
+6. If the workflow is published, **publish** it again (in n8n 1.x, save it while it is active). If it is not published, just save it; publishing would turn it on.
+7. Run the workflow once to check it. If it starts with a Webhook or a form, check its production URL: the import gives these nodes new internal IDs, and a URL normally stays the same because its path is saved in the node.
 
-1. If your n8n offers it, update `n8n-nodes-fishaudio` to 0.5.0 or later first: its node then shows the notice, which tells the two Fish Audio nodes apart. Then install `@fishaudio/n8n-nodes-fishaudio`, and keep both installed until you finish.
-2. Open a workflow that uses Fish Audio. If it is published and the editor shows unpublished changes, decide about those first: step 3 publishes everything in the draft. For each Fish Audio node:
-   1. Add a Fish Audio node from the nodes panel and choose the same operation. While both packages are installed, the panel shows two Fish Audio nodes; the one from the previous package shows the notice when you open it.
-   2. Select your Fish Audio credential and enter the same parameters as in the old node. Copy the old node's **Settings** tab too (for example Always Output Data, Execute Once, Retry On Fail and On Error), and its notes. If the old node is deactivated, deactivate the new one.
-   3. Connect the new node in place of the old one, and delete the old node.
-   4. Give the new node the old node's name. Expressions such as `$('Fish Audio')` refer to a node by name.
-3. If the workflow is published, **publish** it again (in n8n 1.x, save it while it is active). Saving alone changes only the draft: the published workflow keeps using the old node until you publish. If the workflow is not published, just save it; publishing would turn it on.
-4. Run the workflow once to check it.
-5. Uninstall `n8n-nodes-fishaudio` only when no workflow uses it **and** no execution that started before your change is still queued, running or waiting (for example at a Wait node or a form). Such an execution runs with the old node. Retrying an old execution with its original workflow, or restoring an older workflow version, also needs the old package.
+After the switch, executions from before it can't be retried with their original workflow, and restoring a workflow version from before it brings back the old node type.
 
-This guide covers only the editor. Don't use the `n8n export:workflow` and `n8n import:workflow` commands to move workflows: by default `import:workflow` unpublishes the workflows it imports, and it overwrites their saved state, such as a polling trigger's position.
+Don't use the `n8n export:workflow` and `n8n import:workflow` commands to move workflows: by default `import:workflow` unpublishes the workflows it imports, and it overwrites their saved state, such as a polling trigger's position.
 
 ## Resources
 
