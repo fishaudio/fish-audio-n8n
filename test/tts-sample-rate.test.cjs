@@ -35,6 +35,13 @@ test('Sample Rate added with its default sends no sample_rate, for every format'
 	}
 });
 
+test('Format Default from an expression, as text "0" or empty, sends no sample_rate', async () => {
+	for (const sampleRate of ['0', '']) {
+		const body = await sentBody('mp3', { sampleRate });
+		assert.equal('sample_rate' in body, false, `${JSON.stringify(sampleRate)}: sample_rate sent`);
+	}
+});
+
 test('a chosen rate is sent as it is, including 48 kHz for Opus', async () => {
 	assert.equal((await sentBody('opus', { sampleRate: 48000 })).sample_rate, 48000);
 	assert.equal((await sentBody('wav', { sampleRate: 8000 })).sample_rate, 8000);

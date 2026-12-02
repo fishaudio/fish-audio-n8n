@@ -223,8 +223,9 @@ async function executeSpeechGenerate(
 	if (additionalOptions.chunkLength !== undefined) {
 		body.chunk_length = additionalOptions.chunkLength;
 	}
-	// 0 is Format Default: the API picks the rate for the output format.
-	if (additionalOptions.sampleRate) {
+	// 0 is Format Default: the API picks the rate for the output format. An expression can
+	// return it as text ("0"), so compare as a number.
+	if (Number(additionalOptions.sampleRate ?? 0) !== 0) {
 		body.sample_rate = additionalOptions.sampleRate;
 	}
 	if (additionalOptions.normalize !== undefined) {
