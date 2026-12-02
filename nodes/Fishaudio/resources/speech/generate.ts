@@ -193,6 +193,12 @@ export const generateDescription: INodeProperties[] = [
 				type: 'options',
 				options: [
 					{ name: 'Balanced (Faster)', value: 'balanced' },
+					{
+						name: 'Low (Earliest First Audio)',
+						value: 'low',
+						description:
+							'On S3 Pro, the first audio comes sooner; this node returns the completed file. Not available on S3 Pro Free, which accepts it without a speed-up.',
+					},
 					{ name: 'Normal (Higher Quality)', value: 'normal' },
 				],
 				default: 'balanced',
@@ -267,19 +273,21 @@ export const generateDescription: INodeProperties[] = [
 					numberPrecision: 2,
 				},
 				default: 0.7,
-				description: 'Controls randomness in generation. Higher values produce more varied output.',
+				description:
+					'Controls randomness in generation. Higher values produce more varied output. S3 Pro sets its own sampling, so this value does not change its audio.',
 			},
 			{
 				displayName: 'Top P',
 				name: 'topP',
 				type: 'number',
 				typeOptions: {
-					minValue: 0,
+					minValue: 0.01,
 					maxValue: 1,
 					numberPrecision: 2,
 				},
 				default: 0.7,
-				description: 'Nucleus sampling parameter for token selection',
+				description:
+					'Nucleus sampling parameter for token selection, above 0 and up to 1. S3 Pro sets its own sampling, so this value does not change its audio.',
 			},
 			{
 				displayName: 'Volume',
