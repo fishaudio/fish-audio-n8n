@@ -56,7 +56,7 @@ const modelProperty: INodeProperties = {
 			name: 'S3 Pro Free',
 			value: 's3-pro-free',
 			description:
-				'Same model as S3 Pro at no cost under fair-use limits, without latency guarantees. For testing and development.',
+				'Same model as S3 Pro at no cost under fair-use limits. For testing and development.',
 		},
 		{
 			name: 'Speech 1.5 (Legacy)',
