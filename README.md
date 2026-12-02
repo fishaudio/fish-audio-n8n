@@ -32,9 +32,9 @@ The official n8n community node for [Fish Audio](https://fish.audio): text to sp
 | Operation      | Description                                                                                                                                                                        |
 | -------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | **Generate**   | Convert text to speech. Choose the model (S3 Pro is recommended), the voice, the output format (MP3, WAV, PCM or Opus) and options such as speed, volume, bitrate and sample rate. |
-| **Transcribe** | Convert speech to text. Choose the model (Transcribe 1 Pro is recommended) and the language, and get timestamps for each segment.                                                  |
+| **Transcribe** | Convert speech to text. Choose the model (Transcribe 2 Pro is recommended) and the language, and get timestamps for each segment.                                                  |
 
-Transcribe 1 Pro marks speakers in `text` (for example `<|speaker:0|> Hello`) and, with Include Timestamps on, returns them in `speaker_turns`.
+Transcribe 2 Pro and Transcribe 1 Pro mark speakers in `text` (for example `<|speaker:0|> Hello`) and, with Include Timestamps on, return them in `speaker_turns`.
 
 ### Voice Model
 

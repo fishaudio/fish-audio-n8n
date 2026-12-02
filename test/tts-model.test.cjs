@@ -16,6 +16,15 @@ test('every node version offers S3 Pro', () => {
 	}
 });
 
+test('every node version offers S3 Pro Free and keeps S2.1 Pro Free', () => {
+	for (const field of modelFields) {
+		const values = field.options.map((o) => o.value);
+		const version = JSON.stringify(field.displayOptions.show['@version']);
+		assert.ok(values.includes('s3-pro-free'), `s3-pro-free missing for @version ${version}`);
+		assert.ok(values.includes('s2.1-pro-free'), `s2.1-pro-free missing for @version ${version}`);
+	}
+});
+
 test('saved nodes keep their default; new nodes default to s3-pro', () => {
 	const byVersion = Object.fromEntries(
 		modelFields.map((f) => [JSON.stringify(f.displayOptions.show['@version']), f.default]),
