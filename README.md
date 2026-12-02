@@ -72,55 +72,9 @@ The templates need version 0.5.0 or later; they do not work with the old `n8n-no
 **Nothing breaks if you wait.** Workflows that use `n8n-nodes-fishaudio` keep working. From version 0.5.0, that node shows a notice at the top of its settings.
 
 - **Self-hosted n8n:** you can switch now.
-- **n8n Cloud:** switch once `@fishaudio/n8n-nodes-fishaudio` appears in the nodes panel. Cloud installs only nodes that n8n has verified.
+- **n8n Cloud:** switch once `@fishaudio/n8n-nodes-fishaudio` appears in the nodes panel. Cloud installs only nodes that n8n has verified. The switch needs n8n's API, which the Cloud free trial doesn't have.
 
-The two packages can't be installed at the same time. Both provide the Fish Audio credential, and n8n 2.50 and later refuse to install the second one with "Package … cannot be loaded. It declares credential types that already exist". So you replace the old package with the new one, then change the node type that each workflow stores, from `n8n-nodes-fishaudio.…` to `@fishaudio/n8n-nodes-fishaudio.…`.
-
-n8n's API changes the node type in place. Your workflows keep everything else: their IDs, node IDs, webhook and form URLs, credentials, the items a Remove Duplicates node has already seen, and whether they are published. Your Fish Audio credential stays, so you don't need to enter the API key again. Don't export the workflows and import them again in the editor: an import gives every node a new ID, so a form's URL changes and Remove Duplicates forgets what it has seen.
-
-- **Self-hosted n8n:** you can switch now.
-- **n8n Cloud:** switch once `@fishaudio/n8n-nodes-fishaudio` appears in the nodes panel. Cloud installs only nodes that n8n has verified. The n8n API is available on the Starter, Pro and Enterprise plans, not on the free trial. On the free trial, keep the old package until your plan has the API.
-
-You need a terminal with `curl` and `jq`. From the moment you uninstall the old package until step 4 has run, the Fish Audio nodes don't run: a published workflow fails with "Unrecognized node type: n8n-nodes-fishaudio.fishaudio". Step 4 takes seconds, so prepare steps 1 and 2 first.
-
-1. In n8n, open **Settings → n8n API** and create an API key. If n8n asks for scopes (n8n 2.14 and later), select `workflow:list`, `workflow:read`, `workflow:update` and `workflow:activate`. Without `workflow:activate`, n8n saves the change as a draft and doesn't publish it. Then, in the terminal, set your n8n address and the key:
-
-   ```bash
-   export N8N_URL=https://n8n.example.com
-   export N8N_API_KEY=your-api-key
-   ```
-
-   If a published workflow shows unpublished changes, publish or discard them now: step 4 publishes the workflow as it is in the editor.
-
-2. List the workflows that use the old package, and save a copy of each as a backup:
-
-   ```bash
-   curl -s --fail-with-body -H "X-N8N-API-KEY: $N8N_API_KEY" "$N8N_URL/api/v1/workflows?limit=250" \
-     | jq -r '.data[] | select(any(.nodes[]; .type | startswith("n8n-nodes-fishaudio."))) | .id' > fishaudio-workflows.txt
-   while read -r id; do
-     curl -s --fail-with-body -H "X-N8N-API-KEY: $N8N_API_KEY" "$N8N_URL/api/v1/workflows/$id" > "backup-$id.json"
-   done < fishaudio-workflows.txt
-   ```
-
-   `fishaudio-workflows.txt` now lists their IDs. The command reads up to 250 workflows; if you have more, see [pagination](https://docs.n8n.io/api/pagination/) in n8n's API documentation.
-
-3. Wait until no execution of these workflows is queued, running or waiting (for example at a Wait node or a form): such an execution fails once the old node is uninstalled. Then open **Settings → Community nodes**, uninstall `n8n-nodes-fishaudio` and install `@fishaudio/n8n-nodes-fishaudio`.
-4. Change the node types:
-
-   ```bash
-   while read -r id; do
-     curl -s --fail-with-body -H "X-N8N-API-KEY: $N8N_API_KEY" "$N8N_URL/api/v1/workflows/$id" \
-       | jq '{name, nodes: (.nodes | map(.type |= sub("^n8n-nodes-fishaudio\\."; "@fishaudio/n8n-nodes-fishaudio."))), connections, settings}' \
-       | curl -s --fail-with-body -X PUT -H "X-N8N-API-KEY: $N8N_API_KEY" -H "Content-Type: application/json" --data @- "$N8N_URL/api/v1/workflows/$id" \
-       | jq -r '"\(.id) \(.name): published \(.active)"'
-   done < fishaudio-workflows.txt
-   ```
-
-   It prints each workflow and whether it is published. Only the start of each Fish Audio node's type changes, for the Fish Audio node and for the Fish Audio tool of an AI Agent. Names, parameters, versions (and so the model each node uses), settings, notes and credentials stay as they are. A published workflow is published again; an unpublished one stays unpublished. If a line shows an error instead, that workflow is unchanged; the message says why.
-
-5. Run each workflow once to check it. Then delete the API key if you don't need it any more.
-
-After the switch, executions from before it can't be retried with their original workflow, and restoring a workflow version from before it brings back the old node type.
+The two packages can't be installed at the same time, so the switch replaces the package and then changes the node type stored in each workflow. Follow [the migration guide](https://github.com/fishaudio/fish-audio-n8n/blob/main/MIGRATION.md): it keeps your workflows' IDs, URLs, credentials and published state, and stops at the first error.
 
 ## Resources
 
