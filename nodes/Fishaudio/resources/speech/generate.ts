@@ -27,7 +27,7 @@ const modelProperty: INodeProperties = {
 			name: 'S1 (Retiring December 31, 2026)',
 			value: 's1',
 			description:
-				'Deprecated. After December 31, 2026, requests are served by S2.1 Pro. Uses (parenthesis) emotion tags.',
+				'Deprecated. After December 31, 2026, requests are served by S3 Pro. Uses (parenthesis) emotion tags.',
 		},
 		{
 			name: 'S2 Pro',
@@ -44,13 +44,19 @@ const modelProperty: INodeProperties = {
 			name: 'S2.1 Pro Free',
 			value: 's2.1-pro-free',
 			description:
-				'Same model as S2.1 Pro at no cost under fair-use limits, without latency guarantees. For testing and development.',
+				'Earlier name of S3 Pro Free, still accepted. Requests are served by S3 Pro Free at no cost under fair-use limits.',
 		},
 		{
 			name: 'S3 Pro',
 			value: 's3-pro',
 			description:
 				'Recommended model and the default for new nodes. Direct the delivery with natural-language cues in brackets, such as [whispering], and write multi-speaker dialogue.',
+		},
+		{
+			name: 'S3 Pro Free',
+			value: 's3-pro-free',
+			description:
+				'Same model as S3 Pro at no cost under fair-use limits, without latency guarantees. For testing and development.',
 		},
 		{
 			name: 'Speech 1.5 (Legacy)',

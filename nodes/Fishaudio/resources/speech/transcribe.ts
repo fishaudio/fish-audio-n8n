@@ -15,14 +15,19 @@ const sttModelProperty: INodeProperties = {
 	type: 'options',
 	options: [
 		{
-			name: 'Transcribe 1 Pro (Recommended)',
+			name: 'Transcribe 1 Pro',
 			value: 'transcribe-1-pro',
-			description: 'Recommended speech-to-text model',
+			description: 'Default of node versions 1.2 and later',
 		},
 		{
 			name: 'Transcribe 1 (Retiring December 31, 2026)',
 			value: 'transcribe-1',
-			description: 'After December 31, 2026, requests are served by Transcribe 1 Pro',
+			description: 'After December 31, 2026, requests are served by Transcribe 2 Pro',
+		},
+		{
+			name: 'Transcribe 2 Pro (Recommended)',
+			value: 'transcribe-2-pro',
+			description: 'Recommended speech-to-text model',
 		},
 	],
 	default: 'transcribe-1-pro',
