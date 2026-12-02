@@ -72,9 +72,9 @@ The templates need version 0.5.0 or later; they do not work with the old `n8n-no
 **Nothing breaks if you wait.** Workflows that use `n8n-nodes-fishaudio` keep working. From version 0.5.0, that node shows a notice at the top of its settings.
 
 - **Self-hosted n8n:** you can switch now.
-- **n8n Cloud:** switch once `@fishaudio/n8n-nodes-fishaudio` appears in the nodes panel. Cloud installs only nodes that n8n has verified. The switch needs n8n's API, which the Cloud free trial doesn't have.
+- **n8n Cloud:** switch once `@fishaudio/n8n-nodes-fishaudio` appears in the nodes panel. Cloud installs only nodes that n8n has verified.
 
-The two packages can't be installed at the same time, so the switch replaces the package and then changes the node type stored in each workflow. Follow [the migration guide](https://github.com/fishaudio/fish-audio-n8n/blob/main/MIGRATION.md): it keeps your workflows' IDs, URLs, credentials and published state, and stops at the first error.
+The two packages can't be installed at the same time, so you replace the package and then replace each Fish Audio node in the editor. [The migration guide](https://github.com/fishaudio/fish-audio-n8n/blob/main/MIGRATION.md) lists what to back up first and what to copy from each old node: its name, fields, credential, settings and model.
 
 ## Resources
 
