@@ -13,7 +13,13 @@ import { speechDescription } from './resources/speech';
 import { accountDescription } from './resources/account';
 import { voiceModelDescription } from './resources/voiceModel';
 import { listSearch } from './methods';
-import { API_BASE_URL, MIME_TYPES, addTraceDetails, fishAudioApiRequest } from './GenericFunctions';
+import {
+	API_BASE_URL,
+	MIME_TYPES,
+	addApiMessage,
+	addTraceDetails,
+	fishAudioApiRequest,
+} from './GenericFunctions';
 
 export class Fishaudio implements INodeType {
 	description: INodeTypeDescription = {
@@ -21,8 +27,8 @@ export class Fishaudio implements INodeType {
 		name: 'fishaudio',
 		icon: { light: 'file:fishaudio.svg', dark: 'file:fishaudio.dark.svg' },
 		group: ['transform'],
-		version: [1, 1.1, 1.2, 1.3],
-		defaultVersion: 1.3,
+		version: [1, 1.1, 1.2, 1.3, 1.4],
+		defaultVersion: 1.4,
 		subtitle: '={{$parameter["operation"] + ": " + $parameter["resource"]}}',
 		description: 'Use Fish Audio for text-to-speech and voice generation',
 		defaults: {
@@ -124,6 +130,7 @@ export class Fishaudio implements INodeType {
 
 				returnData.push(...results);
 			} catch (error) {
+				addApiMessage(error);
 				addTraceDetails(error);
 				if (this.continueOnFail()) {
 					returnData.push({
@@ -154,12 +161,9 @@ async function executeSpeechGenerate(
 		value: '',
 	}) as string | { value: string };
 	const voiceId = typeof voiceIdParam === 'string' ? voiceIdParam : voiceIdParam.value;
-	// Nodes keep the default model of the version they were saved with:
-	// s2-pro before 1.1, s2.1-pro on 1.1 and 1.2, s3-pro from 1.3.
-	const typeVersion = this.getNode().typeVersion;
-	const defaultModel =
-		typeVersion >= 1.3 ? 's3-pro' : typeVersion >= 1.1 ? 's2.1-pro' : 's2-pro';
-	const model = this.getNodeParameter('model', itemIndex, defaultModel) as string;
+	// n8n fills a missing value with the default of the node's version, so nodes keep the
+	// model they were saved with: s2-pro before 1.1, s2.1-pro on 1.1 and 1.2, s3-pro from 1.3.
+	const model = this.getNodeParameter('model', itemIndex) as string;
 	const format = this.getNodeParameter('format', itemIndex, 'mp3') as string;
 	const binaryPropertyName = this.getNodeParameter(
 		'binaryPropertyName',
@@ -219,7 +223,9 @@ async function executeSpeechGenerate(
 	if (additionalOptions.chunkLength !== undefined) {
 		body.chunk_length = additionalOptions.chunkLength;
 	}
-	if (additionalOptions.sampleRate !== undefined) {
+	// 0 is Format Default: the API picks the rate for the output format. An expression can
+	// return it as text ("0"), so compare as a number.
+	if (Number(additionalOptions.sampleRate ?? 0) !== 0) {
 		body.sample_rate = additionalOptions.sampleRate;
 	}
 	if (additionalOptions.normalize !== undefined) {
@@ -266,9 +272,9 @@ async function executeSpeechTranscribe(
 		language?: string;
 		includeTimestamps?: boolean;
 	};
-	// Nodes saved before version 1.2 had no Model field and ran on the API default, transcribe-1.
-	const defaultSttModel = this.getNode().typeVersion >= 1.2 ? 'transcribe-1-pro' : 'transcribe-1';
-	const sttModel = this.getNodeParameter('sttModel', itemIndex, defaultSttModel) as string;
+	// n8n fills a missing value with the default of the node's version: transcribe-1 (the
+	// API default) before 1.2, transcribe-1-pro on 1.2 and 1.3, transcribe-2-pro from 1.4.
+	const sttModel = this.getNodeParameter('sttModel', itemIndex) as string;
 
 	const binaryData = this.helpers.assertBinaryData(itemIndex, binaryPropertyName);
 	const audioBuffer = await this.helpers.getBinaryDataBuffer(itemIndex, binaryPropertyName);

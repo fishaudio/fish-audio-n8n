@@ -85,7 +85,7 @@ export const generateDescription: INodeProperties[] = [
 		default: '',
 		displayOptions,
 		description:
-			'The text to convert to speech. S2 and Drama models take directions in square brackets, like [whisper], [laugh] or [excited]. S1 takes tags in parentheses, like (happy) or (whispering).',
+			'The text to convert to speech. S3, S2 and Drama models take directions in square brackets, like [whisper], [laugh] or [excited]. S1 takes tags in parentheses, like (happy) or (whispering).',
 	},
 	{
 		displayName: 'Voice',
@@ -124,7 +124,7 @@ export const generateDescription: INodeProperties[] = [
 	{
 		...modelProperty,
 		default: 's2-pro',
-		displayOptions: { show: { ...displayOptions.show, '@version': [1] } },
+		displayOptions: { show: { ...displayOptions.show, '@version': [{ _cnd: { lt: 1.1 } }] } },
 	},
 	{
 		...modelProperty,
@@ -176,7 +176,7 @@ export const generateDescription: INodeProperties[] = [
 				},
 				default: 300,
 				description:
-					'Characters per generation chunk (100 to 300). Lower values start faster, higher values sound more consistent.',
+					'Characters per generation chunk (100 to 300). Lower values start faster, higher values sound more consistent. S3 Pro manages chunking itself, so this value does not change its audio.',
 			},
 			{
 				displayName: 'Language',
@@ -242,14 +242,17 @@ export const generateDescription: INodeProperties[] = [
 				name: 'sampleRate',
 				type: 'options',
 				options: [
+					{ name: 'Format Default', value: 0 },
 					{ name: '8 kHz', value: 8000 },
 					{ name: '16 kHz', value: 16000 },
 					{ name: '24 kHz', value: 24000 },
 					{ name: '32 kHz', value: 32000 },
 					{ name: '44.1 kHz', value: 44100 },
+					{ name: '48 kHz', value: 48000 },
 				],
-				default: 44100,
-				description: 'Audio sample rate',
+				default: 0,
+				description:
+					'Audio sample rate. MP3 takes 32 or 44.1 kHz, WAV and PCM 8 to 44.1 kHz, and Opus 48 kHz only. Format Default lets the API choose.',
 			},
 			{
 				displayName: 'Speed',
