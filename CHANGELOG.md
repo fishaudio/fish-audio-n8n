@@ -1,5 +1,13 @@
 # Changelog
 
+# [0.7.0](https://github.com/fishaudio/fish-audio-n8n/compare/v0.6.0...v0.7.0) (2026-12-03)
+
+
+### Bug Fixes
+
+* add the Low latency mode; say S3 Pro ignores Temperature and Top P ([#53](https://github.com/fishaudio/fish-audio-n8n/issues/53)) ([2436d84](https://github.com/fishaudio/fish-audio-n8n/commit/2436d840b11f17542aaf9d1077fcaa6740b56b58))
+* package switch guide, one Sample Rate field, API error text, Transcribe 2 Pro for new nodes ([#54](https://github.com/fishaudio/fish-audio-n8n/issues/54)) ([4526b37](https://github.com/fishaudio/fish-audio-n8n/commit/4526b377282a0e19be2c9fc665920b983124b87b))
+
 # [0.6.0](https://github.com/fishaudio/fish-audio-n8n/compare/v0.5.3...v0.6.0) (2026-12-02)
 
 
