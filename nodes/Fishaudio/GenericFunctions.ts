@@ -63,13 +63,18 @@ export async function fishAudioApiRequest(
  * n8n's errors are not instances of the classes this node imports.
  */
 export function isNodeApiError(error: unknown): error is NodeApiError {
-	return error instanceof NodeApiError || (error instanceof Error && error.name === 'NodeApiError');
+	return error instanceof NodeApiError || isNamedN8nError(error, 'NodeApiError');
 }
 
 export function isNodeOperationError(error: unknown): error is NodeOperationError {
+	return error instanceof NodeOperationError || isNamedN8nError(error, 'NodeOperationError');
+}
+
+function isNamedN8nError(error: unknown, name: string): boolean {
 	return (
-		error instanceof NodeOperationError ||
-		(error instanceof Error && error.name === 'NodeOperationError')
+		error instanceof Error &&
+		error.name === name &&
+		typeof (error as { context?: unknown }).context === 'object'
 	);
 }
 

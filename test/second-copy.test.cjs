@@ -91,3 +91,11 @@ test('the error names the input item that failed', async () => {
 	assert.equal(thrown.context.itemIndex, 1);
 	assert.match(thrown.description, /Trace ID: abc123/);
 });
+
+test('an unrelated error that only borrows the name is wrapped as before', async () => {
+	const error = Object.assign(new Error('socket hang up'), { name: 'NodeApiError' });
+	const thrown = await run({ resource: 'account', operation: 'getCredits' }, error);
+	assert.ok(thrown instanceof nodeCopy.NodeApiError);
+	assert.notEqual(thrown, error);
+	assert.equal(thrown.context.itemIndex, 0);
+});
