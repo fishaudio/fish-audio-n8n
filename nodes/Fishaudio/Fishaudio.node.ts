@@ -145,6 +145,8 @@ export class Fishaudio implements INodeType {
 					isNodeApiError(error) || isNodeOperationError(error)
 						? error
 						: new NodeOperationError(this.getNode(), error as Error, { itemIndex: i });
+				// n8n's request helper does not know the item; the error panel shows it only when set.
+				nodeError.context.itemIndex ??= i;
 				throw nodeError;
 			}
 		}

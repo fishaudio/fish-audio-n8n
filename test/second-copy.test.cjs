@@ -34,14 +34,15 @@ function n8nApiError(status, headers, data) {
 	return error;
 }
 
-async function run(params, error) {
+async function run(params, error, items = 1) {
 	const context = {
-		getInputData: () => [{ json: {} }],
+		getInputData: () => Array.from({ length: items }, () => ({ json: {} })),
 		getNodeParameter: (name, _i, fallback) => params[name] ?? fallback,
 		getNode: () => node,
 		continueOnFail: () => false,
 		helpers: {
 			httpRequestWithAuthentication: async () => {
+				if (--items > 0) return { credit: '1' };
 				throw error;
 			},
 		},
@@ -81,4 +82,12 @@ test('a refused audio request shows the API message and the trace ID', async () 
 	);
 	assert.equal(thrown, error);
 	assert.equal(thrown.description, 'Reference not found (Trace ID: abc123)');
+});
+
+test('the error names the input item that failed', async () => {
+	const error = n8nApiError(401, { 'x-fish-trace-id': 'abc123' }, { status: 401, message: 'no' });
+	const thrown = await run({ resource: 'account', operation: 'getCredits' }, error, 2);
+	assert.equal(thrown, error);
+	assert.equal(thrown.context.itemIndex, 1);
+	assert.match(thrown.description, /Trace ID: abc123/);
 });
