@@ -6,7 +6,7 @@ import type {
 	IHttpRequestOptions,
 	JsonObject,
 } from 'n8n-workflow';
-import { NodeApiError } from 'n8n-workflow';
+import { NodeApiError, NodeOperationError } from 'n8n-workflow';
 
 export const API_BASE_URL = 'https://api.fish.audio';
 
@@ -48,8 +48,29 @@ export async function fishAudioApiRequest(
 			requestOptions,
 		);
 	} catch (error) {
-		throw new NodeApiError(this.getNode(), error as JsonObject);
+		// n8n's request helper already throws a NodeApiError that holds the API's reply. Keep
+		// it: wrapping it again drops the reply when it comes from another copy of n8n-workflow.
+		const apiError = isNodeApiError(error)
+			? error
+			: new NodeApiError(this.getNode(), error as JsonObject);
+		throw apiError;
 	}
+}
+
+/**
+ * n8n's errors are checked by name, not with `instanceof`. A node folder can hold a second
+ * copy of n8n-workflow (another package installed by hand with npm can bring one), and then
+ * n8n's errors are not instances of the classes this node imports.
+ */
+export function isNodeApiError(error: unknown): error is NodeApiError {
+	return error instanceof NodeApiError || (error instanceof Error && error.name === 'NodeApiError');
+}
+
+export function isNodeOperationError(error: unknown): error is NodeOperationError {
+	return (
+		error instanceof NodeOperationError ||
+		(error instanceof Error && error.name === 'NodeOperationError')
+	);
 }
 
 /**
@@ -60,7 +81,7 @@ export async function fishAudioApiRequest(
  * 44100". JSON responses are already read by n8n and are left unchanged.
  */
 export function addApiMessage(error: unknown): void {
-	if (!(error instanceof NodeApiError)) {
+	if (!isNodeApiError(error)) {
 		return;
 	}
 	// n8n 2.34 and later keep the HTTP error as the cause; older versions keep only the body.
@@ -94,7 +115,7 @@ export function addApiMessage(error: unknown): void {
  * as the error's cause. Responses without these headers leave the error unchanged.
  */
 export function addTraceDetails(error: unknown): void {
-	if (!(error instanceof NodeApiError)) {
+	if (!isNodeApiError(error)) {
 		return;
 	}
 	const headers = (error.cause as { response?: { headers?: Record<string, unknown> } } | undefined)

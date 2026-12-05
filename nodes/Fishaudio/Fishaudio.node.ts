@@ -1,5 +1,4 @@
 import {
-	NodeApiError,
 	NodeConnectionTypes,
 	NodeOperationError,
 	type IDataObject,
@@ -19,6 +18,8 @@ import {
 	addApiMessage,
 	addTraceDetails,
 	fishAudioApiRequest,
+	isNodeApiError,
+	isNodeOperationError,
 } from './GenericFunctions';
 
 export class Fishaudio implements INodeType {
@@ -141,7 +142,7 @@ export class Fishaudio implements INodeType {
 				}
 				// Keep errors that already carry n8n context; wrap anything else so it shows the item.
 				const nodeError =
-					error instanceof NodeApiError || error instanceof NodeOperationError
+					isNodeApiError(error) || isNodeOperationError(error)
 						? error
 						: new NodeOperationError(this.getNode(), error as Error, { itemIndex: i });
 				throw nodeError;
