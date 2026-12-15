@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.7.1](https://github.com/fishaudio/fish-audio-n8n/compare/v0.7.0...v0.7.1) (2026-12-15)
+
+### Bug Fixes
+
+* keep the API reason and trace ID when the node is installed with npm ([#55](https://github.com/fishaudio/fish-audio-n8n/issues/55)) ([8fcb046](https://github.com/fishaudio/fish-audio-n8n/commit/8fcb046119fef2ca3fe3e9ce46545eff345d734b))
+* name the node and its version in the codex file ([#65](https://github.com/fishaudio/fish-audio-n8n/issues/65)) ([23c934a](https://github.com/fishaudio/fish-audio-n8n/commit/23c934a00c2a50104592080601ac3e447a93bc1d))
+
 # [0.7.0](https://github.com/fishaudio/fish-audio-n8n/compare/v0.6.0...v0.7.0) (2026-12-03)
 
 
