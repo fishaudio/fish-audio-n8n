@@ -1,6 +1,6 @@
 {
-	"node": "@fishaudio/n8n-nodes-fishaudio",
-	"nodeVersion": "1.0",
+	"node": "@fishaudio/n8n-nodes-fishaudio.fishaudio",
+	"nodeVersion": "1.4",
 	"codexVersion": "1.0",
 	"categories": ["Marketing & Content"],
 	"resources": {
