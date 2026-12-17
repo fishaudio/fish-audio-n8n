@@ -44,7 +44,7 @@ const modelProperty: INodeProperties = {
 			name: 'S2.1 Pro Free',
 			value: 's2.1-pro-free',
 			description:
-				'Earlier name of S3 Pro Free, still accepted. Requests are served by S3 Pro Free at no cost under fair-use limits.',
+				'Legacy free S2.1 Pro model, replaced by S3 Pro Free. Requests are still served by the legacy S2.1 free model and are not routed to S3 Pro Free.',
 		},
 		{
 			name: 'S3 Pro',
@@ -197,7 +197,7 @@ export const generateDescription: INodeProperties[] = [
 						name: 'Low (Earliest First Audio)',
 						value: 'low',
 						description:
-							'On S3 Pro, the first audio comes sooner; this node returns the completed file. Not available on S3 Pro Free, which accepts it without a speed-up.',
+							'On S3 Pro, the first audio comes sooner; this node returns the completed file. On S3 Pro Free it is accepted and runs at Balanced latency.',
 					},
 					{ name: 'Normal (Higher Quality)', value: 'normal' },
 				],
