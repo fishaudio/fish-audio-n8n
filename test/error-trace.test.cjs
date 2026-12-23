@@ -90,9 +90,11 @@ test('an error without a response is left alone', async () => {
 test('with Continue On Fail, the output item keeps the message and adds the trace ID', async () => {
 	const error = apiError(401, { 'x-fish-trace-id': 'abc123' });
 	const [[item]] = await runFailing(error, true);
-	assert.equal(item.json.error, 'Authorization failed - please check your credentials');
-	assert.match(item.json.message, /\(Trace ID: abc123\)$/);
-	assert.deepEqual(Object.keys(item.json), ['error', 'message']);
+	assert.match(
+		item.json.error,
+		/^Authorization failed - please check your credentials: .*\(Trace ID: abc123\)$/s,
+	);
+	assert.deepEqual(Object.keys(item.json), ['error']);
 });
 
 // Speech > Generate asks for binary audio, so an error body arrives as raw bytes.

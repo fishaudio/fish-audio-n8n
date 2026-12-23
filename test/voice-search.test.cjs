@@ -22,7 +22,13 @@ const voice = (n, author, nickname = 'someone') => ({
 
 // own: the account's voices; library: the public library, which also holds the user's
 // public voices; fail: which lists answer with an error.
-function fakeApi({ own = [], library = [], fail = [], libraryTotal = library.length }) {
+function fakeApi({
+	own = [],
+	library = [],
+	fail = [],
+	status = '401',
+	libraryTotal = library.length,
+}) {
 	const calls = [];
 	const context = {
 		getNode: () => ({ name: 'Fish Audio', typeVersion: 1.4 }),
@@ -33,8 +39,8 @@ function fakeApi({ own = [], library = [], fail = [], libraryTotal = library.len
 				calls.push(`${which}:${page}${title ? `:${title}` : ''}`);
 				if (fail.includes(which)) {
 					throw new NodeApiError(context.getNode(), {
-						message: 'Unauthorized',
-						httpCode: '401',
+						message: 'refused',
+						httpCode: status,
 					});
 				}
 				const all = (self ? own : library).filter((v) => !title || v.title.includes(title));
@@ -126,6 +132,13 @@ test('no key or a wrong key: the own voices fail, the library still shows', asyn
 		results.map((r) => r.name),
 		['Voice 9 (someone · 1,200 uses)'],
 	);
+});
+
+test('own voices that fail for another reason show the error, not a list without them', async () => {
+	for (const status of ['429', '500']) {
+		const api = fakeApi({ library: [voice('9', 'b'.repeat(32))], fail: ['own'], status });
+		await assert.rejects(api.search(), (error) => error.httpCode === status);
+	}
 });
 
 test('the library failing keeps the own voices', async () => {

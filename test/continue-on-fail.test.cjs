@@ -1,8 +1,7 @@
 // Checks the items Continue On Fail outputs. Run with `npm test` (builds first). A failed
-// item keeps n8n's message in `error` and carries the API's reason and the trace ID in
-// `message`, so each item says why it failed. n8n sends an item to the error output
-// ("Continue (using error output)") only when its JSON holds nothing but `error` and
-// `message` (n8n 1.x and 2.x) or also `details` (newer 2.x); both rules are checked here.
+// item's `error` is n8n's message, then the API's reason and the trace ID. It is the only key:
+// on the error output ("Continue (using error output)") n8n merges the JSON over the input
+// item, so any other key could replace a field of the user's own.
 const assert = require('node:assert/strict');
 const { test } = require('node:test');
 const { NodeApiError } = require('n8n-workflow');
@@ -10,15 +9,10 @@ const { Fishaudio } = require('../dist/nodes/Fishaudio/Fishaudio.node.js');
 
 const node = { name: 'Fish Audio', type: 'n8n-nodes-fishaudio.fishaudio', typeVersion: 1.4 };
 
-// n8n-core's handleNodeErrorOutput, n8n 1.50 to 2.20, and from the version that allows `details`.
-const routedToErrorOutput = {
-	older: (json) =>
-		Boolean(json.error) &&
-		(Object.keys(json).length === 1 || (Boolean(json.message) && Object.keys(json).length === 2)),
-	newer: (json) =>
-		Boolean(json.error) &&
-		Object.keys(json).every((key) => ['error', 'message', 'details'].includes(key)),
-};
+// n8n-core's handleNodeErrorOutput: an item with `error` alone goes to the error output in
+// every version that has one, as the input item with `error` added.
+const errorOutput = (input, json) =>
+	json.error && Object.keys(json).length === 1 ? { ...input, ...json } : undefined;
 
 // A refused audio request, as n8n's request helper throws it: the body is raw bytes.
 function refusal(message, traceId) {
@@ -90,18 +84,16 @@ test('each failed item says why it failed, with its trace ID', async () => {
 		[
 			{ model: 's3-pro-free', format: 'mp3', voiceId: '', textLength: 17 },
 			{
-				error: 'Text is empty',
-				message:
+				error:
 					'Text is empty or only spaces for this item. If it is an expression, check that the field it reads has a value for this item.',
 			},
 			{
-				error: 'Bad request - please check your parameters',
-				message: 'Reference not found (Trace ID: trace-voice)',
+				error:
+					'Bad request - please check your parameters: Reference not found (Trace ID: trace-voice)',
 			},
 			{
-				error: 'Bad request - please check your parameters',
-				message:
-					'Invalid sample rate 8000 for format audio/mpeg. Supported sample rates: 32000, 44100 (Trace ID: trace-rate)',
+				error:
+					'Bad request - please check your parameters: Invalid sample rate 8000 for format audio/mpeg. Supported sample rates: 32000, 44100 (Trace ID: trace-rate)',
 			},
 		],
 	);
@@ -119,15 +111,13 @@ test('the empty item makes no request; the others still run', async () => {
 	);
 });
 
-test('failed items still go to the error output, on older and newer n8n', async () => {
+test('on the error output, a failed item keeps every field of the input item', async () => {
 	const { items } = await run();
-	for (const [version, isError] of Object.entries(routedToErrorOutput)) {
-		assert.deepEqual(
-			items.map((item) => isError(item.json)),
-			[false, true, true, true],
-			version,
-		);
-	}
+	const input = { message: { chat: { id: 7 }, text: 'hi' }, keep: 'me' };
+	assert.deepEqual(
+		items.map((item) => errorOutput(input, item.json)),
+		[undefined, ...items.slice(1).map((item) => ({ ...input, error: item.json.error }))],
+	);
 });
 
 test('an error without a description keeps only the message', async () => {

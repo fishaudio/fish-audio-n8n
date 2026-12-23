@@ -68,6 +68,11 @@ function toResult(voice: VoiceModel, own: boolean): INodeListSearchItems {
 	};
 }
 
+/** fishAudioApiRequest already throws n8n's error with the API's reply; that one is kept. */
+function toApiError(this: ILoadOptionsFunctions, error: unknown): NodeApiError {
+	return isNodeApiError(error) ? error : new NodeApiError(this.getNode(), error as JsonObject);
+}
+
 async function listPage(
 	this: ILoadOptionsFunctions,
 	own: boolean,
@@ -87,8 +92,8 @@ async function listPage(
 
 /**
  * The voices for "From List": the user's own voices first, marked "your voice", then the
- * public library without the user's voices. One request failing leaves the other's voices in
- * the list: with no key or a wrong one, the own voices fail and the library still shows.
+ * public library without the user's voices. With no key or a wrong one, the own voices are left
+ * out and the library still shows.
  */
 export async function voiceSearch(
 	this: ILoadOptionsFunctions,
@@ -111,8 +116,13 @@ export async function voiceSearch(
 					paginationToken: JSON.stringify({ own: position.own + 1, library: 1, me }),
 				};
 			}
-		} catch {
-			// Own voices need a valid key; the public library does not, so go on with it.
+		} catch (error) {
+			// Own voices need a valid key; the public library does not, so go on with it. Any
+			// other failure is shown: the user's voices would be missing without a word.
+			const apiError = toApiError.call(this, error);
+			if (!['401', '403'].includes(String(apiError.httpCode))) {
+				throw apiError;
+			}
 		}
 	}
 
@@ -123,10 +133,7 @@ export async function voiceSearch(
 		if (results.length > 0) {
 			return { results };
 		}
-		// fishAudioApiRequest already throws n8n's error with the API's reply; keep it.
-		const apiError = isNodeApiError(error)
-			? error
-			: new NodeApiError(this.getNode(), error as JsonObject);
+		const apiError = toApiError.call(this, error);
 		throw apiError;
 	}
 	const listed = new Set(results.map((result) => result.value));

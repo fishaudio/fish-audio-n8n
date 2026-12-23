@@ -80,19 +80,17 @@ export function assertNotBlank(
 }
 
 /**
- * The output item for a failed item under Continue On Fail. `error` keeps n8n's message, as
- * before. `message` adds what the error panel shows below it: the API's reason and the trace
- * ID. Only these two keys are used: with "Continue (using error output)", n8n sends an item to
- * the error output only when its JSON holds `error`, or `error` and `message`, and nothing
- * else (n8n 1.x and 2.x; newer versions also allow `details`).
+ * The output item for a failed item under Continue On Fail: n8n's message, then what the error
+ * panel shows below it, the API's reason and the trace ID. All of it is in `error`, the only
+ * key: n8n merges this JSON over the input item on the error output, so a second key such as
+ * `message` would replace the user's own field of that name (a Telegram message, for example).
  */
 export function continueOnFailJson(error: unknown): IDataObject {
-	const json: IDataObject = { error: (error as Error).message };
-	const description = (error as { description?: unknown }).description;
-	if (typeof description === 'string' && description !== '' && description !== json.error) {
-		json.message = description;
+	const { message, description } = error as Error & { description?: unknown };
+	if (typeof description !== 'string' || description === '') {
+		return { error: message };
 	}
-	return json;
+	return { error: description.startsWith(message) ? description : `${message}: ${description}` };
 }
 
 /**
