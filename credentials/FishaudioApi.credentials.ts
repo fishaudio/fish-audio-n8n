@@ -129,7 +129,8 @@ export class FishaudioApi implements ICredentialType {
 			...requestOptions,
 			headers: {
 				...withUserAgent(requestOptions.headers),
-				Authorization: `Bearer ${credentials.apiKey as string}`,
+				// A pasted key often brings a space or line break along; the API refuses it then.
+				Authorization: `Bearer ${String(credentials.apiKey ?? '').trim()}`,
 			},
 		};
 	}
@@ -139,5 +140,16 @@ export class FishaudioApi implements ICredentialType {
 			baseURL: 'https://api.fish.audio',
 			url: '/wallet/self/api-credit',
 		},
+		// Without a rule, n8n shows only "Unauthorized" when the key is wrong or empty.
+		rules: [
+			{
+				type: 'responseCode',
+				properties: {
+					value: 401,
+					message:
+						'The API key was not accepted. Create a key at https://fish.audio/app/api-keys, copy it and paste it here.',
+				},
+			},
+		],
 	};
 }

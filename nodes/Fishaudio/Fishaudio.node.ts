@@ -17,6 +17,8 @@ import {
 	MIME_TYPES,
 	addApiMessage,
 	addTraceDetails,
+	assertNotBlank,
+	continueOnFailJson,
 	fishAudioApiRequest,
 	isNodeApiError,
 	isNodeOperationError,
@@ -134,10 +136,7 @@ export class Fishaudio implements INodeType {
 				addApiMessage(error);
 				addTraceDetails(error);
 				if (this.continueOnFail()) {
-					returnData.push({
-						json: { error: (error as Error).message },
-						pairedItem: { item: i },
-					});
+					returnData.push({ json: continueOnFailJson(error), pairedItem: { item: i } });
 					continue;
 				}
 				// Keep errors that already carry n8n context; wrap anything else so it shows the item.
@@ -160,6 +159,7 @@ async function executeSpeechGenerate(
 	itemIndex: number,
 ): Promise<INodeExecutionData[]> {
 	const text = this.getNodeParameter('text', itemIndex) as string;
+	assertNotBlank.call(this, text, 'Text', itemIndex);
 	const voiceIdParam = this.getNodeParameter('voiceId', itemIndex, {
 		value: '',
 	}) as string | { value: string };
@@ -323,6 +323,8 @@ async function executeAccountGetCredits(
 
 // Voice Model Operations
 
+const MODEL_ID_HINT = ' Pick a voice model from the list or enter its 32-character ID.';
+
 async function executeVoiceModelList(
 	this: IExecuteFunctions,
 	itemIndex: number,
@@ -349,7 +351,10 @@ async function executeVoiceModelList(
 		qs.title = filters.title;
 	}
 	if (filters.tags) {
-		qs.tag = filters.tags.split(',').map((t) => t.trim());
+		qs.tag = filters.tags
+			.split(',')
+			.map((t) => t.trim())
+			.filter((t) => t !== '');
 	}
 	if (filters.language) {
 		qs.language = filters.language;
@@ -358,26 +363,44 @@ async function executeVoiceModelList(
 		qs.sort_by = filters.sortBy;
 	}
 
+	// The API reads several tags as tag=a&tag=b. n8n's default, tag[0]=a, is ignored by the API.
+	const requestOptions = { arrayFormat: 'repeat' as const };
 	const returnData: INodeExecutionData[] = [];
 
 	if (returnAll) {
 		let hasMore = true;
 		while (hasMore) {
-			const response = (await fishAudioApiRequest.call(this, 'GET', '/model', undefined, qs)) as {
+			const response = (await fishAudioApiRequest.call(
+				this,
+				'GET',
+				'/model',
+				undefined,
+				qs,
+				requestOptions,
+			)) as {
 				items: IDataObject[];
 				total: number;
 			};
 			for (const item of response.items) {
 				returnData.push({ json: item, pairedItem: { item: itemIndex } });
 			}
-			if (returnData.length >= response.total) {
+			// The total can be larger than what the API serves (111 for the tags male and
+			// english, with 110 voices served), so an empty page also ends the list.
+			if (response.items.length === 0 || returnData.length >= response.total) {
 				hasMore = false;
 			} else {
 				qs.page_number = (qs.page_number as number) + 1;
 			}
 		}
 	} else {
-		const response = (await fishAudioApiRequest.call(this, 'GET', '/model', undefined, qs)) as {
+		const response = (await fishAudioApiRequest.call(
+			this,
+			'GET',
+			'/model',
+			undefined,
+			qs,
+			requestOptions,
+		)) as {
 			items: IDataObject[];
 		};
 		for (const item of response.items) {
@@ -396,6 +419,7 @@ async function executeVoiceModelGet(
 		| string
 		| { value: string };
 	const modelId = typeof modelIdParam === 'string' ? modelIdParam : modelIdParam.value;
+	assertNotBlank.call(this, modelId, 'Voice Model', itemIndex, MODEL_ID_HINT);
 
 	const response = await fishAudioApiRequest.call(this, 'GET', `/model/${modelId}`);
 
@@ -407,6 +431,7 @@ async function executeVoiceModelCreate(
 	itemIndex: number,
 ): Promise<INodeExecutionData[]> {
 	const title = this.getNodeParameter('title', itemIndex) as string;
+	assertNotBlank.call(this, title, 'Title', itemIndex);
 	const voiceAudioField = this.getNodeParameter('voiceAudioField', itemIndex) as string;
 	const options = this.getNodeParameter('options', itemIndex, {}) as {
 		description?: string;
@@ -483,6 +508,7 @@ async function executeVoiceModelDelete(
 		| string
 		| { value: string };
 	const modelId = typeof modelIdParam === 'string' ? modelIdParam : modelIdParam.value;
+	assertNotBlank.call(this, modelId, 'Voice Model', itemIndex, MODEL_ID_HINT);
 
 	await fishAudioApiRequest.call(this, 'DELETE', `/model/${modelId}`);
 

@@ -58,6 +58,44 @@ export async function fishAudioApiRequest(
 }
 
 /**
+ * Stops an item whose required text resolved to nothing or only spaces, before any request.
+ * n8n's own "required" check sees only a field left empty in the editor; an expression that
+ * reads an empty or missing field gets through. The API would then make a near-silent file
+ * from empty text, or answer "Not Found" for an empty voice model ID.
+ */
+export function assertNotBlank(
+	this: IExecuteFunctions,
+	value: unknown,
+	field: string,
+	itemIndex: number,
+	hint = '',
+): void {
+	if (typeof value === 'string' ? value.trim() !== '' : value !== undefined && value !== null) {
+		return;
+	}
+	throw new NodeOperationError(this.getNode(), `${field} is empty`, {
+		itemIndex,
+		description: `${field} is empty or only spaces for this item.${hint} If it is an expression, check that the field it reads has a value for this item.`,
+	});
+}
+
+/**
+ * The output item for a failed item under Continue On Fail. `error` keeps n8n's message, as
+ * before. `message` adds what the error panel shows below it: the API's reason and the trace
+ * ID. Only these two keys are used: with "Continue (using error output)", n8n sends an item to
+ * the error output only when its JSON holds `error`, or `error` and `message`, and nothing
+ * else (n8n 1.x and 2.x; newer versions also allow `details`).
+ */
+export function continueOnFailJson(error: unknown): IDataObject {
+	const json: IDataObject = { error: (error as Error).message };
+	const description = (error as { description?: unknown }).description;
+	if (typeof description === 'string' && description !== '' && description !== json.error) {
+		json.message = description;
+	}
+	return json;
+}
+
+/**
  * n8n's errors are checked by name, not with `instanceof`. A node folder can hold a second
  * copy of n8n-workflow (another package installed by hand with npm can bring one), and then
  * n8n's errors are not instances of the classes this node imports.
