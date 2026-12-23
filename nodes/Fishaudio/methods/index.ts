@@ -5,7 +5,8 @@ export const listSearch = {
 	voiceSearch: async function (
 		this: ILoadOptionsFunctions,
 		filter?: string,
+		paginationToken?: string,
 	): Promise<INodeListSearchResult> {
-		return voiceSearch.call(this, filter);
+		return voiceSearch.call(this, filter, paginationToken);
 	},
 };

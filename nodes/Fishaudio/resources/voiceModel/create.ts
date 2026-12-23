@@ -76,7 +76,7 @@ export const createDescription: INodeProperties[] = [
 				],
 				default: 'private',
 				description:
-					'Who can see and use this voice model. Public requests are created as private; publish a voice from the Fish Audio website.',
+					'Who can see this voice model. Public requests are created as private; publish a voice from the Fish Audio website.',
 			},
 		],
 	},
