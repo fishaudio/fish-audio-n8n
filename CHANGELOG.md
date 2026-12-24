@@ -1,5 +1,11 @@
 # Changelog
 
+## [0.7.2](https://github.com/fishaudio/fish-audio-n8n/compare/v0.7.1...v0.7.2) (2026-12-24)
+
+### Bug Fixes
+
+* first-use errors, empty text, your own voices in the list, Tags and pasted keys ([#73](https://github.com/fishaudio/fish-audio-n8n/issues/73)) ([65c5aa8](https://github.com/fishaudio/fish-audio-n8n/commit/65c5aa8a59633779937ee2910e216c8b0070dfe0))
+
 ## [0.7.1](https://github.com/fishaudio/fish-audio-n8n/compare/v0.7.0...v0.7.1) (2026-12-15)
 
 ### Bug Fixes
