@@ -264,7 +264,7 @@ export const generateDescription: INodeProperties[] = [
 					numberPrecision: 1,
 				},
 				default: 1,
-				description: 'Speech speed multiplier (0.5 to 2.0)',
+				description: 'Speech speed multiplier (0.5 to 2.0). S3 Pro Free accepts only 1.',
 			},
 			{
 				displayName: 'Temperature',
@@ -302,7 +302,7 @@ export const generateDescription: INodeProperties[] = [
 					numberPrecision: 1,
 				},
 				default: 0,
-				description: 'Volume change in decibels (-20 to 20). 0 leaves the volume unchanged.',
+				description: 'Volume change in decibels (-20 to 20). 0 leaves the volume unchanged. S3 Pro Free accepts only 0.',
 			},
 		],
 	},
