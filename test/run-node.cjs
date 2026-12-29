@@ -4,8 +4,15 @@
 // that node version, exactly as it does before a real execution. getNodeParameter reads a
 // value as n8n-core's node execution context does: the stored value or the fallback, an
 // error if both are missing, then n8n's expression resolver.
-const { Workflow } = require('n8n-workflow');
+const { Expression, Workflow } = require('n8n-workflow');
 const { Fishaudio } = require('../dist/nodes/Fishaudio/Fishaudio.node.js');
+
+// From n8n-workflow 3.7 the host registers the evaluator that resolves expressions, as
+// n8n does when it starts. Take the copy that n8n-workflow itself depends on.
+const { Tournament } = require(
+	require.resolve('@n8n/tournament', { paths: [require.resolve('n8n-workflow')] }),
+);
+Expression.registerLegacyEvaluator(Tournament);
 
 async function runNode(
 	parameters,
