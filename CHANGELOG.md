@@ -1,5 +1,11 @@
 # Changelog
 
+## [0.7.3](https://github.com/fishaudio/fish-audio-n8n/compare/v0.7.2...v0.7.3) (2027-01-02)
+
+### Bug Fixes
+
+* label S1 and Transcribe 1 as retired ([#78](https://github.com/fishaudio/fish-audio-n8n/issues/78)) ([a7c0d6d](https://github.com/fishaudio/fish-audio-n8n/commit/a7c0d6deed7572fdef35a84eee10608fc6ab5650))
+
 ## [0.7.2](https://github.com/fishaudio/fish-audio-n8n/compare/v0.7.1...v0.7.2) (2026-12-24)
 
 ### Bug Fixes
