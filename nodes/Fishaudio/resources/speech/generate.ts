@@ -24,10 +24,10 @@ const modelProperty: INodeProperties = {
 				'Model you direct in plain language, with sounds, pauses and tags for specific words. Billed at a higher rate than the S2 models.',
 		},
 		{
-			name: 'S1 (Retiring December 31, 2026)',
+			name: 'S1 (Retired)',
 			value: 's1',
 			description:
-				'Deprecated. After December 31, 2026, requests are served by S3 Pro. Uses (parenthesis) emotion tags.',
+				'S1 has been retired. Requests that specify it may be served and billed as another model. Use S3 Pro instead.',
 		},
 		{
 			name: 'S2 Pro',

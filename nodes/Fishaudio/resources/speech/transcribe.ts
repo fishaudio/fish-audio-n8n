@@ -20,9 +20,10 @@ const sttModelProperty: INodeProperties = {
 			description: 'Default of node versions 1.2 and 1.3',
 		},
 		{
-			name: 'Transcribe 1 (Retiring December 31, 2026)',
+			name: 'Transcribe 1 (Retired)',
 			value: 'transcribe-1',
-			description: 'After December 31, 2026, requests are served by Transcribe 2 Pro',
+			description:
+				'Transcribe 1 has been retired. Requests that specify it may be served and billed as another model. Use Transcribe 2 Pro instead.',
 		},
 		{
 			name: 'Transcribe 2 Pro (Recommended)',
