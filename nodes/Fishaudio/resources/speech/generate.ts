@@ -85,7 +85,7 @@ export const generateDescription: INodeProperties[] = [
 		default: '',
 		displayOptions,
 		description:
-			'The text to convert to speech. S3, S2 and Drama models take directions in square brackets, like [whisper], [laugh] or [excited]. S1 takes tags in parentheses, like (happy) or (whispering).',
+			'The text to convert to speech. S3, S2 and Drama models take directions in square brackets, like [whisper], [laugh] or [excited].',
 	},
 	{
 		displayName: 'Voice',
